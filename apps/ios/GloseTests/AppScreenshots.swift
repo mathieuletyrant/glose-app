@@ -15,40 +15,60 @@ private let screenshotsDirectory = ProcessInfo.processInfo.environment["GLOSE_SC
 @MainActor
 @Suite(.serialized, .enabled(if: screenshotsDirectory != nil, "needs a folder for the screenshots"))
 struct AppScreenshots {
-    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
-    func settings(style: UIUserInterfaceStyle) async throws {
+    @Test func settings() async throws {
         let suite = "glose-screenshots-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = SettingsStore(defaults: defaults)
         store.addCost(0.42)
+        // The key itself never shows: iOS leaves a secure field blank in a capture.
         let secrets = MemorySecrets()
         secrets.apiKey = "sk-or-v1-0123456789"
-        let window = try Self.show(SettingsView(store: store, secrets: secrets), style)
-        try await Self.settle()
-        Self.screenshot(window, "01-settings", style)
+        for style in Self.styles {
+            let window = try Self.show(SettingsView(store: store, secrets: secrets), style)
+            try await Self.settle()
+            Self.screenshot(window, "01-settings", style)
+        }
     }
 
     /// Apple's translation on screen while the explainer still works.
-    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
-    func panelRefining(style: UIUserInterfaceStyle) async throws {
-        let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine(after: .seconds(60))) {}, style)
-        try await Self.settle()
-        Self.screenshot(window, "02-panel-refining", style)
+    @Test func panelRefining() async throws {
+        for style in Self.styles {
+            let answers = Sample.Answers()
+            let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine(after: .seconds(60), answers: answers)) {}, style)
+            try await Self.until("Apple's translation") { answers.translated }
+            Self.screenshot(window, "02-panel-refining", style)
+        }
     }
 
-    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
-    func panel(style: UIUserInterfaceStyle) async throws {
-        let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine()) {}, style)
-        try await Self.settle()
-        Self.screenshot(window, "03-panel", style)
+    @Test func panel() async throws {
+        for style in Self.styles {
+            let answers = Sample.Answers()
+            let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine(answers: answers)) {}, style)
+            try await Self.until("the gloss") { answers.explained }
+            Self.screenshot(window, "03-panel", style)
+        }
     }
 
     /// Without network: Apple's translation stays, the panel says why nothing more comes.
     @Test func panelOffline() async throws {
-        let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine(explainer: .failure(.offline))) {}, .light)
-        try await Self.settle()
+        let answers = Sample.Answers()
+        let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine(explainer: .failure(.offline), answers: answers)) {}, .light)
+        try await Self.until("the failure") { answers.explained }
         Self.screenshot(window, "04-panel-offline", .light)
+    }
+
+    // One style after the other, never side by side: showing a window hides the one before it.
+    private static let styles: [UIUserInterfaceStyle] = [.light, .dark]
+
+    /// Waits for a fake to have answered, then for the panel to have drawn it.
+    private static func until(_ what: String, timeout: Duration = .seconds(20), _ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + timeout
+        while !condition() {
+            try #require(ContinuousClock.now < deadline, "\(what) never came")
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try await settle(1)
     }
 
     // Kept: a window let go disappears before its screenshot.

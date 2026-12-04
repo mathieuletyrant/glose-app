@@ -1,3 +1,4 @@
+import Foundation
 import GloseCore
 
 /// The mock-ups' passage and its gloss, answered by fakes: the tests and the screenshots call no engine.
@@ -15,22 +16,43 @@ enum Sample {
         ]
     )
 
-    /// An engine in Auto mode. `after`: how long the explainer takes, for a panel caught while it refines.
-    static func engine(explainer: Result<Gloss, GlossFailure> = .success(gloss), after delay: Duration = .zero) -> GlossEngine {
-        GlossEngine(mode: .auto, translator: FixedTranslator(), explainers: [FixedExplainer(answer: explainer, delay: delay)])
+    /// An engine in Auto mode. `after`: how long the explainer takes, for a panel caught while it refines. `answers`
+    /// is told when each fake has answered.
+    static func engine(explainer: Result<Gloss, GlossFailure> = .success(gloss), after delay: Duration = .zero, answers: Answers = Answers()) -> GlossEngine {
+        GlossEngine(mode: .auto, translator: FixedTranslator(answers: answers), explainers: [FixedExplainer(answer: explainer, delay: delay, answers: answers)])
+    }
+
+    /// Which fakes have answered so far: a screenshot waits for the one it shows, not for a fixed time.
+    final class Answers: @unchecked Sendable {
+        private let lock = NSLock()
+        private var done: Set<String> = []
+
+        var translated: Bool { lock.withLock { done.contains("translator") } }
+        var explained: Bool { lock.withLock { done.contains("explainer") } }
+
+        fileprivate func mark(_ fake: String) {
+            lock.withLock { _ = done.insert(fake) }
+        }
     }
 
     private struct FixedTranslator: Translator {
-        func translate(_: String) async throws(GlossFailure) -> String { quick }
+        let answers: Answers
+
+        func translate(_: String) async throws(GlossFailure) -> String {
+            defer { answers.mark("translator") }
+            return quick
+        }
     }
 
     private struct FixedExplainer: Explainer {
         let answer: Result<Gloss, GlossFailure>
         let delay: Duration
+        let answers: Answers
 
         func explain(_: String) async throws(GlossFailure) -> Gloss {
             // At least a beat, so Apple's translation always comes first, as on an iPhone.
             try? await Task.sleep(for: max(delay, .milliseconds(50)))
+            defer { answers.mark("explainer") }
             return try answer.get()
         }
     }
