@@ -67,8 +67,6 @@ struct GlossEngineTests {
         #expect(steps == [.failed(.emptyPassage)])
     }
 
-    // The settings choose the explainers.
-
     private let fromProvider = Gloss(translation: "provider")
     private let fromIPhone = Gloss(translation: "iPhone")
 
