@@ -1,0 +1,18 @@
+{
+  "id": "chatcmpl-482",
+  "object": "chat.completion",
+  "created": 1796400100,
+  "model": "translategemma:4b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Here is the JSON:\n```json\n{\"translation\": \"Tout le monde sur le pont.\", \"tone\": \"\", \"expressions\": [{\"term\": \"all hands on deck\", \"meaning\": \"Chacun doit aider.\"}, {\"term\": \"All hands on deck\", \"meaning\": \"Doublon.\"}, {\"term\": \"\", \"meaning\": \"Sans terme.\"}]}\n```"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 120, "completion_tokens": 60, "total_tokens": 180 }
+}

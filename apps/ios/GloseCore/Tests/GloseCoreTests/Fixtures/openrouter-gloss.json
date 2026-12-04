@@ -1,0 +1,30 @@
+{
+  "id": "gen-1796400000-AbCdEfGhIjKlMnOpQrSt",
+  "provider": "Google",
+  "model": "google/gemini-3.5-flash-lite",
+  "object": "chat.completion",
+  "created": 1796400000,
+  "choices": [
+    {
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"translation\": \"Tu peux t'attaquer au parcours d'onboarding ? Pas d'urgence, mais refaisons le point avant jeudi soir pour ne pas nous retrouver avec le problème sur les bras.\", \"tone\": \"Amical et détendu, aucune pression. Une vraie deadline quand même : jeudi.\", \"expressions\": [{\"term\": \"take a stab at\", \"meaning\": \"Essayer, se lancer sur quelque chose. Familier.\"}, {\"term\": \"circle back\", \"meaning\": \"Revenir sur un sujet plus tard. Jargon de bureau.\"}, {\"term\": \"EOD\", \"meaning\": \"End of day : fin de journée de travail.\"}, {\"term\": \"left holding the bag\", \"meaning\": \"Se retrouver seul avec le problème sur les bras.\"}]}",
+        "refusal": null,
+        "reasoning": null
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 312,
+    "completion_tokens": 148,
+    "total_tokens": 460,
+    "cost": 0.0004636,
+    "is_byok": false,
+    "prompt_tokens_details": { "cached_tokens": 0 },
+    "completion_tokens_details": { "reasoning_tokens": 0 }
+  }
+}

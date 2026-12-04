@@ -1,0 +1,133 @@
+name: ci
+
+# A PR runs it, an agent's too: it opens its PR (a draft is fine) to get the checks, the iOS build and the screenshots.
+on:
+  pull_request:
+  workflow_dispatch:
+
+# A newer commit of the same branch cancels the run still going, the whole of it, when it starts.
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  # Swift's format and lint, on Linux: static binaries pinned in apps/ios/tools.env, nothing built, an answer in
+  # under a minute.
+  swift-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Each change SwiftFormat would make is an annotation on its line, and fails the job.
+      # `pnpm format` applies them.
+      - name: SwiftFormat
+        run: apps/ios/scripts/format.sh --lint --reporter github-actions-log
+      # The rules in apps/ios/.swiftlint.yml: `--strict` makes a warning fail the job too.
+      - name: SwiftLint
+        run: apps/ios/scripts/lint.sh --strict --reporter github-actions-logging
+
+  # GloseCore's tests, on Linux: the engine on its fixtures, no network, no simulator.
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: GLOSE_NEEDS_SWIFT=1 apps/ios/scripts/test.sh
+
+  # The app and the share extension built for the simulator (GloseCore's Apple engines compile only here), the app's
+  # tests, and the screenshots.
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      # No coverage, no index, one architecture (the runners are Apple silicon): nothing the CI reads.
+      XCODE_FLAGS: >-
+        -project Glose.xcodeproj -scheme Glose -configuration Debug -derivedDataPath build
+        -enableCodeCoverage NO
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && (command -v xcbeautify || brew install xcbeautify)
+      - working-directory: apps/ios
+        run: xcodegen generate
+      # Runner images don't always ship the same simulators (some had none): use any available
+      # iPhone, else create one, downloading the iOS runtime if it's missing.
+      - name: Pick a simulator
+        id: simulator
+        run: |
+          pick() { xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid // empty'; }
+          udid=$(pick)
+          if [ -z "$udid" ]; then
+            runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | last | .identifier // empty')
+            if [ -z "$runtime" ]; then
+              xcodebuild -downloadPlatform iOS
+              runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | last | .identifier')
+            fi
+            type=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.name | startswith("iPhone"))] | last | .identifier')
+            udid=$(xcrun simctl create "Glose CI" "$type" "$runtime")
+          fi
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      # A cold simulator takes about 5 minutes to boot, and xcodebuild starts nothing while one
+      # boots: the boot starts once the compiler runs, so the two overlap. The compile errors come
+      # as annotations on the files.
+      - name: Build, and boot the simulator
+        working-directory: apps/ios
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          # A compiler warning in the app's targets fails the build here, not in Xcode (project.yml).
+          eval xcodebuild build-for-testing $XCODE_FLAGS \
+            -destination "'generic/platform=iOS Simulator'" ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO GLOSE_WARNINGS_AS_ERRORS=YES > build.log 2>&1 &
+          build=$!
+          until grep -qE '^(SwiftCompile|CompileSwift|SwiftDriver) ' build.log || ! kill -0 "$build" 2> /dev/null; do sleep 1; done
+          echo "Booting the simulator at $(date -u +%T)"
+          xcrun simctl boot "$UDID" > simulator-boot.log 2>&1 &
+          status=0; wait "$build" || status=$?
+          xcbeautify --renderer github-actions < build.log
+          exit "$status"
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus ${{ steps.simulator.outputs.udid }} -b
+      # The app's tests and the screenshots (GloseTests/AppScreenshots.swift).
+      - name: Tests and screenshots
+        working-directory: apps/ios
+        env:
+          TEST_RUNNER_GLOSE_SCREENSHOTS_DIR: ${{ github.workspace }}/screenshots
+        run: >
+          set -o pipefail &&
+          eval xcodebuild test-without-building $XCODE_FLAGS
+          -destination "'id=${{ steps.simulator.outputs.udid }}'"
+          -resultBundlePath ../../tests.xcresult
+          | xcbeautify --renderer github-actions
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: |
+            screenshots
+            apps/ios/build.log
+          if-no-files-found: ignore
+      # A fork's PR has a read-only token: its screenshots stay in the artifact. Publishing them is not part of the
+      # proof: GitHub's API failing here doesn't fail the build and tests above.
+      - name: Post the screenshots
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: .github/scripts/ios-screenshots.sh screenshots ${{ github.event.pull_request.number }}
+
+  # The one check branch protection requires: it passes when every job passed or was skipped, so adding a job never
+  # means editing the protection rules.
+  required:
+    if: always()
+    needs: [swift-lint, core, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null

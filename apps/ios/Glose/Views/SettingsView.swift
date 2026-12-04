@@ -1,0 +1,114 @@
+import GloseCore
+import SwiftUI
+
+/// The settings: who translates, the provider and its key, the explanations, and a passage to try them on.
+struct SettingsView: View {
+    private let store: SettingsStore
+    private let secrets: any SecretStore
+    @State private var settings: GloseSettings
+    @State private var key: String
+    @State private var isTrying = false
+
+    init(store: SettingsStore = .shared, secrets: any SecretStore = Keychain()) {
+        self.store = store
+        self.secrets = secrets
+        _settings = State(initialValue: store.settings)
+        _key = State(initialValue: secrets.apiKey ?? "")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                translation
+                provider
+                explanations
+                trial
+            }
+            .navigationTitle("Réglages")
+        }
+        .onChange(of: settings) { store.settings = settings }
+        .onChange(of: key) { secrets.apiKey = key }
+        .sheet(isPresented: $isTrying) {
+            GlossPanel(passage: Self.trialPassage, engine: .live(store: store, secrets: secrets)) { isTrying = false }
+                .presentationDetents([.medium, .large])
+        }
+    }
+
+    private var translation: some View {
+        Section {
+            Picker("Moteur de traduction", selection: $settings.mode) {
+                Text("Auto").tag(TranslationMode.auto)
+                Text("Apple").tag(TranslationMode.apple)
+                Text("LLM").tag(TranslationMode.llm)
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("Traduction")
+        } footer: {
+            Text(modeHelp)
+        }
+    }
+
+    private var modeHelp: String {
+        switch settings.mode {
+        case .auto: "Apple traduit tout de suite, le LLM affine avec le contexte."
+        case .apple: "Gratuit et hors ligne, sans explication du contexte."
+        case .llm: "Attend la réponse du LLM pour tout afficher."
+        }
+    }
+
+    private var provider: some View {
+        Section {
+            LabeledContent("Clé d'API") {
+                SecureField(settings.provider.isOpenRouter ? "sk-or-v1-…" : "Facultative", text: $key)
+                    .multilineTextAlignment(.trailing)
+            }
+            LabeledContent("Modèle") {
+                code(TextField(Provider.openRouter.model, text: $settings.provider.model))
+            }
+            LabeledContent("Adresse") {
+                code(TextField(Provider.openRouter.baseURL, text: $settings.provider.baseURL))
+                    .keyboardType(.URL)
+            }
+            // Only OpenRouter says what a call cost.
+            if settings.provider.isOpenRouter {
+                LabeledContent("Ce mois-ci", value: store.cost().formatted(.currency(code: "USD").precision(.fractionLength(2))))
+            }
+        } header: {
+            Text(settings.provider.isOpenRouter ? "OpenRouter" : "Fournisseur")
+        } footer: {
+            Text("OpenRouter par défaut. Toute adresse compatible OpenAI convient aussi, comme Ollama sur ton serveur.")
+        }
+    }
+
+    /// A field for an identifier: typed as it is, never corrected.
+    private func code(_ field: TextField<Text>) -> some View {
+        field
+            .multilineTextAlignment(.trailing)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+    }
+
+    private var explanations: some View {
+        Section("Explications") {
+            Picker("Langue", selection: $settings.language) {
+                Text("Français").tag(ExplanationLanguage.french)
+                Text("Anglais simple").tag(ExplanationLanguage.simpleEnglish)
+            }
+            Toggle(isOn: $settings.localOnly) {
+                Text("Textes pro en local")
+                Text("Rien ne quitte l'iPhone")
+            }
+        }
+    }
+
+    private var trial: some View {
+        Section {
+            Button("Essayer sur une phrase") { isTrying = true }
+        } footer: {
+            Text("Dans n'importe quelle app : sélectionne un texte en anglais, touche Partager, puis Glose.")
+        }
+    }
+
+    static let trialPassage = "Can you take a stab at the onboarding flow? No rush, but let's circle back before EOD Thursday so we're not left holding the bag."
+}
