@@ -1,61 +1,114 @@
+<div align="center">
+
+<img src="docs/icon.png" width="88" alt="Glose" />
+
 # Glose
 
-Understand English in one gesture, anywhere on the iPhone, without leaving the app you are in. Select a sentence in
-a mail, a Slack message or a web page, touch **Partager > Glose**: a panel slides over the app with the translation,
-then what the sentence means *here*: its tone, and each idiom, piece of jargon or acronym explained.
+**Understand English in one gesture, anywhere on your iPhone.**
 
-A *glose* is the explanation of a difficult word. The interface is in French, for a French speaker who works in
-English.
+[![CI](https://github.com/mathieuletyrant/glose-app/actions/workflows/ci.yml/badge.svg)](https://github.com/mathieuletyrant/glose-app/actions/workflows/ci.yml)
+![Swift](https://img.shields.io/badge/SwiftUI-iOS%2026-f05138?logo=swift&logoColor=white)
+![Swift 6](https://img.shields.io/badge/Swift-6%20strict-f05138?logo=swift&logoColor=white)
+![OpenRouter](https://img.shields.io/badge/LLM-OpenRouter%20or%20your%20own-4B4BC8)
 
-## What it does today
+</div>
 
-- **The share extension**: "Partager > Glose" on any text. The panel shows the passage, its translation, its tone
-  and its expressions; **Copier** copies the translation, **Écouter** says the passage out loud in English.
-- **Two engines, one panel.** Apple's Translation answers at once when English and French are installed on the
-  iPhone (free, offline). A fast model, called through OpenRouter, then gives the translation in context and the
-  explanation in one call, and replaces Apple's.
-- **Without network**, or with **Textes pro en local** on, the iPhone's own model (Apple Intelligence) explains
-  instead, when the iPhone has it. Nothing leaves the device then.
-- **The provider is yours**: OpenRouter by default, with your key, kept in the Keychain. Any address that speaks
-  OpenAI's chat completions works too (Ollama on a home server, with or without a key).
+You read a mail, a Slack message or a doc in English and one sentence resists. Select it, touch
+**Partager → Glose**: a panel slides over the app you are in, with the translation at once, then what
+the sentence means *here*: its tone, and each idiom, piece of jargon or acronym explained.
 
-## Settings
+A *glose* is the explanation of a difficult word. The interface is in French, for a French speaker
+who works in English.
+
+> [!NOTE]
+> Glose is at its beginning: iPhone only, iOS 26 or later, built from Xcode for now. No App Store or
+> TestFlight build yet.
+
+## ✨ What it does
+
+**The panel**
+- ⚡ **Translation at once**: Apple's Translation answers instantly when English and French are installed on the iPhone, free and offline.
+- 🎯 **Then in context**: a fast model gives the translation as a French colleague would say it, and replaces Apple's.
+- 🗣️ **Tone**: one sentence on the register and the intent (friendly, pressing, ironic…) and what is expected of you.
+- 🧩 **Expressions**: the idioms, phrasal verbs, jargon and acronyms of the passage, each with what it means there.
+- 📋 **Copier** copies the translation, 🔊 **Écouter** says the passage out loud in English.
+
+**Your text, your choice**
+- 🔑 **Your provider**: OpenRouter by default, with your key, kept in the Keychain. Any address that speaks OpenAI's chat completions works too (Ollama on a home server, with or without a key).
+- 📴 **Without network**, the iPhone's own model (Apple Intelligence) explains instead, when the iPhone has it.
+- 🔒 **Textes pro en local**: the provider is never called. Nothing leaves the iPhone.
+
+**Coming next**, in order: reading a screenshot or a photo · the Action button ("Expliquer l'écran":
+capture, read the text on the iPhone, touch the line to explain) · the lexicon and its daily review ·
+the context glossary on iCloud Drive · TestFlight.
+
+## 🧭 How it works
+
+One engine (`GloseCore`), shared by the app and the share extension. Apple translates and the
+explainer explains side by side; the panel shows each answer as it comes.
+
+```
+ any app                      Glose                                   
+┌──────────────┐   share   ┌──────────────────────────────────────┐
+│ a sentence   │ ────────▶ │ Apple Translation ──▶ translation    │  at once, on the iPhone
+│ in English   │           │                                      │
+└──────────────┘           │ explainer ──▶ translation in context │  1 to 3 s
+                           │               tone · expressions     │
+                           └──────────────────────────────────────┘
+                              │ provider (OpenRouter, or yours)
+                              │ or the iPhone's own model: offline, local only
+```
+
+## 🚀 Install
+
+On a Mac with Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+
+```sh
+cd apps/ios && xcodegen generate && open Glose.xcodeproj
+```
+
+Run **Glose** on your iPhone, paste your [OpenRouter key](https://openrouter.ai/keys) in the app, then
+touch **Essayer sur une phrase**. From then on: select a text in any app, **Partager → Glose**.
+
+The App Group `group.com.mathieuletyrant.glose` must exist in the developer account (Xcode's automatic
+signing creates it). Apple's translation and Apple's model answer on a real iPhone only, not on the
+simulator.
+
+<details>
+<summary>All settings</summary>
 
 The app is its Settings screen.
 
-| Setting | Values | Default |
-| --- | --- | --- |
-| Traduction | **Auto**: Apple at once, then the model refines. **Apple**: Apple alone, no explanation. **LLM**: waits for the model. | Auto |
-| Clé d'API | The provider's key. Needed for OpenRouter, optional elsewhere. | none |
-| Modèle | The model's id at the provider. | `google/gemini-3.5-flash-lite` |
-| Adresse | The provider's address, up to its `/v1`. | `https://openrouter.ai/api/v1` |
-| Ce mois-ci | What the calls cost this month, in dollars (OpenRouter only: it is the one that says). | |
-| Langue | The explanations' language: Français, or Anglais simple. | Français |
-| Textes pro en local | The provider is never called; the iPhone's own model explains. | off |
+| Setting | | Default |
+|---|---|---|
+| Traduction | **Auto**: Apple at once, then the model refines. **Apple**: Apple alone, no explanation. **LLM**: waits for the model | Auto |
+| Clé d'API | The provider's key. Needed for OpenRouter, optional elsewhere | |
+| Modèle | The model's id at the provider | `google/gemini-3.5-flash-lite` |
+| Adresse | The provider's address, up to its `/v1` | `https://openrouter.ai/api/v1` |
+| Ce mois-ci | What the calls cost this month, in dollars (OpenRouter only: it is the one that says) | |
+| Langue | The explanations' language: Français, or Anglais simple | Français |
+| Textes pro en local | The provider is never called; the iPhone's own model explains | off |
 
-**Essayer sur une phrase** opens the panel on a sample passage, to check the key and the model.
+</details>
 
-## Where it is going
-
-The share extension is the first way in. Next, in order: reading a screenshot or a photo in the extension; the
-Action button ("Expliquer l'écran": capture, read the text on the iPhone, touch the line to explain); the lexicon and
-its daily review; the context glossary on iCloud Drive; TestFlight from the CI.
-
-## Working on it
+## 🛠️ Develop
 
 ```sh
-pnpm check   # SwiftFormat and SwiftLint, pinned in apps/ios/tools.env (static binaries, Linux or Mac)
-pnpm test    # GloseCore's tests: the engine on recorded answers, no network (any Swift 6.2 toolchain)
-pnpm format  # applies SwiftFormat
-
-cd apps/ios && xcodegen generate && open Glose.xcodeproj   # the app, on a Mac with Xcode 26
+pnpm check    # SwiftFormat and SwiftLint, pinned in apps/ios/tools.env (static binaries, Linux or Mac)
+pnpm test     # GloseCore's tests: the engine on recorded answers, no network (any Swift 6.2 toolchain)
+pnpm format   # applies SwiftFormat
 ```
 
-The Xcode project is generated from [`apps/ios/project.yml`](apps/ios/project.yml) and not committed. To run on your
-iPhone, the App Group `group.com.mathieuletyrant.glose` must exist in the developer account (Xcode's automatic
-signing creates it); Apple's translation and Apple's model answer on a real iPhone only, not on the simulator.
+| Path | |
+|---|---|
+| `apps/ios/GloseCore` | The engine, a Swift package: builds and tests on Linux |
+| `apps/ios/Shared` | The panel, compiled into the app and each extension |
+| `apps/ios/Glose` | The app: the Settings screen |
+| `apps/ios/GloseShare` | The share extension: "Partager → Glose" on a text |
+| `apps/ios/GloseTests` | The app's tests and the screenshots the CI posts on each PR |
 
-The CI (`.github/workflows/ci.yml`) lints and tests on Linux, then builds the app on macOS with warnings as errors,
-runs its tests on a simulator and posts the screens' screenshots on the PR, in light and in dark.
+The Xcode project is generated from [`apps/ios/project.yml`](apps/ios/project.yml) and not committed.
+The CI lints and tests on Linux, then builds the app on macOS with warnings as errors, runs its tests
+on a simulator and posts the screens' screenshots on the PR, in light and in dark.
 
-[`AGENTS.md`](AGENTS.md) holds the rules no check catches, [`GLOSSARY.md`](GLOSSARY.md) the words.
+📖 More: [the words](GLOSSARY.md) · [rules for coding agents](AGENTS.md)
