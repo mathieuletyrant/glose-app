@@ -67,13 +67,13 @@ struct LocalExpression {
 
 public extension GlossEngine {
     /// The engine of the app and its extensions: Apple's translation, the provider when it is set up, and the
-    /// iPhone's own model. What the provider's calls cost is added to the month's spending.
+    /// iPhone's own model.
     static func live(store: SettingsStore = .shared, secrets: any SecretStore = Keychain()) -> GlossEngine {
         let settings = store.settings
         let key = secrets.apiKey
         var provider: ProviderExplainer?
         if settings.provider.isSetUp(key: key) {
-            provider = ProviderExplainer(settings: settings, key: key, onCost: { store.addCost($0) })
+            provider = ProviderExplainer(settings: settings, key: key)
         }
         return GlossEngine(settings: settings, translator: AppleTranslator(), provider: provider, local: LocalExplainer(language: settings.language))
     }

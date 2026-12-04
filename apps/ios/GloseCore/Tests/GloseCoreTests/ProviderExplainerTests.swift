@@ -6,17 +6,15 @@ import FoundationNetworking
 #endif
 
 struct ProviderExplainerTests {
-    @Test func readsTheGlossAndTheCostOfAnOpenRouterAnswer() async throws {
+    @Test func readsTheGlossOfAnOpenRouterAnswer() async throws {
         let transport = try FakeTransport(fixture: "openrouter-gloss")
-        let costs = Costs()
-        let explainer = ProviderExplainer(settings: GloseSettings(), key: "sk-or-v1-test", transport: transport) { costs.add($0) }
+        let explainer = ProviderExplainer(settings: GloseSettings(), key: "sk-or-v1-test", transport: transport)
 
         let gloss = try await explainer.explain(sample)
 
         #expect(gloss.translation.hasPrefix("Tu peux t'attaquer au parcours d'onboarding ?"))
         #expect(gloss.tone == "Amical et détendu, aucune pression. Une vraie deadline quand même : jeudi.")
         #expect(gloss.expressions.map(\.term) == ["take a stab at", "circle back", "EOD", "left holding the bag"])
-        #expect(costs.all == [0.000_463_6])
     }
 
     @Test func asksTheSettingsModelForJSONWithTheKey() async throws {
@@ -36,11 +34,10 @@ struct ProviderExplainerTests {
         #expect(body.messages.last?.content == sample)
     }
 
-    @Test func aServerOfOnesOwnIsCalledWithoutAKeyAndSaysNoCost() async throws {
+    @Test func aServerOfOnesOwnIsCalledWithoutAKey() async throws {
         let transport = try FakeTransport(fixture: "ollama-fenced")
-        let costs = Costs()
         let settings = GloseSettings(provider: Provider(baseURL: "http://umbrel.local:11434/v1/", model: "translategemma:4b"))
-        let gloss = try await ProviderExplainer(settings: settings, key: nil, transport: transport) { costs.add($0) }.explain(sample)
+        let gloss = try await ProviderExplainer(settings: settings, key: nil, transport: transport).explain(sample)
 
         let request = try #require(transport.requests.first)
         #expect(request.url?.absoluteString == "http://umbrel.local:11434/v1/chat/completions")
@@ -48,7 +45,6 @@ struct ProviderExplainerTests {
         #expect(request.value(forHTTPHeaderField: "X-Title") == nil)
         // The JSON sat in a code fence after a sentence; the empty tone, the doubled and the nameless expressions go.
         #expect(gloss == Gloss(translation: "Tout le monde sur le pont.", expressions: [Expression(term: "all hands on deck", meaning: "Chacun doit aider.")]))
-        #expect(costs.all.isEmpty)
     }
 
     @Test func aRefusedKeyIsSaid() async throws {

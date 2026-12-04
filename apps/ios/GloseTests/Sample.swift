@@ -35,6 +35,13 @@ enum Sample {
         }
     }
 
+    /// OpenRouter's answer about the key, for the Settings' "Ce mois-ci".
+    struct KeyTransport: HTTPTransport {
+        func send(_: URLRequest) async throws -> (body: Data, status: Int) {
+            (Data(#"{"data": {"usage_monthly": 0.42}}"#.utf8), 200)
+        }
+    }
+
     private struct FixedTranslator: Translator {
         let answers: Answers
 

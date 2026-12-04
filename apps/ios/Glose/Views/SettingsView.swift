@@ -5,13 +5,17 @@ import SwiftUI
 struct SettingsView: View {
     private let store: SettingsStore
     private let secrets: any SecretStore
+    private let transport: any HTTPTransport
     @State private var settings: GloseSettings
     @State private var key: String
     @State private var isTrying = false
+    /// What the key spent this month. Nil until OpenRouter said, and when it couldn't.
+    @State private var spent: Double?
 
-    init(store: SettingsStore = .shared, secrets: any SecretStore = Keychain()) {
+    init(store: SettingsStore = .shared, secrets: any SecretStore = Keychain(), transport: any HTTPTransport = URLSessionTransport()) {
         self.store = store
         self.secrets = secrets
+        self.transport = transport
         _settings = State(initialValue: store.settings)
         _key = State(initialValue: secrets.apiKey ?? "")
     }
@@ -28,6 +32,7 @@ struct SettingsView: View {
         }
         .onChange(of: settings) { store.settings = settings }
         .onChange(of: key) { secrets.apiKey = key }
+        .task(id: SpendingAsk(provider: settings.provider, key: key, isTrying: isTrying)) { await readSpending() }
         .sheet(isPresented: $isTrying) {
             GlossPanel(passage: Self.trialPassage, engine: .live(store: store, secrets: secrets)) { isTrying = false }
                 .presentationDetents([.medium, .large])
@@ -72,13 +77,27 @@ struct SettingsView: View {
             }
             // Only OpenRouter says what a call cost.
             if settings.provider.isOpenRouter {
-                LabeledContent("Ce mois-ci", value: store.cost().formatted(.currency(code: "USD").precision(.fractionLength(2))))
+                LabeledContent("Ce mois-ci", value: spent?.formatted(.currency(code: "USD").precision(.fractionLength(2))) ?? "–")
             }
         } header: {
             Text(settings.provider.isOpenRouter ? "OpenRouter" : "Fournisseur")
         } footer: {
             Text("OpenRouter par défaut. Toute adresse compatible OpenAI convient aussi, comme Ollama sur ton serveur.")
         }
+    }
+
+    /// Asked again when the key or the address changes, and when the trial's panel closes: it just spent.
+    private struct SpendingAsk: Equatable {
+        let provider: Provider
+        let key: String
+        let isTrying: Bool
+    }
+
+    private func readSpending() async {
+        // A key being typed changes at each letter: only the one that stays is asked about.
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
+        spent = try? await Spending(provider: settings.provider, key: key, transport: transport).thisMonth()
     }
 
     /// A field for an identifier: typed as it is, never corrected.

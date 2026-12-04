@@ -25,15 +25,12 @@ public struct ProviderExplainer: Explainer {
     private let key: String?
     private let language: ExplanationLanguage
     private let transport: any HTTPTransport
-    /// Told what a call cost, in dollars, when the provider says it (OpenRouter does).
-    private let onCost: @Sendable (Double) -> Void
 
-    public init(settings: GloseSettings, key: String?, transport: any HTTPTransport = URLSessionTransport(), onCost: @escaping @Sendable (Double) -> Void = { _ in }) {
+    public init(settings: GloseSettings, key: String?, transport: any HTTPTransport = URLSessionTransport()) {
         provider = settings.provider
         self.key = key
         language = settings.language
         self.transport = transport
-        self.onCost = onCost
     }
 
     public func explain(_ passage: String) async throws(GlossFailure) -> Gloss {
@@ -52,7 +49,6 @@ public struct ProviderExplainer: Explainer {
         guard let completion = try? JSONDecoder().decode(ChatCompletion.self, from: answer.body),
               let content = completion.choices.first?.message.content
         else { throw .unreadableAnswer }
-        if let cost = completion.usage?.cost, cost > 0 { onCost(cost) }
         return try ExplainerPrompt.gloss(from: content)
     }
 
@@ -103,7 +99,6 @@ struct ChatRequest: Codable, Equatable {
 
 private struct ChatCompletion: Decodable {
     var choices: [Choice]
-    var usage: Usage?
 
     struct Choice: Decodable {
         var message: Message
@@ -111,10 +106,5 @@ private struct ChatCompletion: Decodable {
 
     struct Message: Decodable {
         var content: String?
-    }
-
-    struct Usage: Decodable {
-        /// OpenRouter's: what the call cost, in dollars. Other providers don't say.
-        var cost: Double?
     }
 }

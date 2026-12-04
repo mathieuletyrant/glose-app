@@ -55,8 +55,8 @@ _Avoid_: sheet, popup, result screen
 language and local only, shared by the app and its extensions through the App Group. The API key is not a setting: it
 is a secret (`SecretStore`, the Keychain).
 
-**Spending** (`SettingsStore.cost`, "Ce mois-ci"). What the provider's calls cost this month, in dollars, when the
-provider says it (OpenRouter does).
+**Spending** (`Spending`, "Ce mois-ci"). What the API key spent this month, in dollars, asked from the provider when
+it says (OpenRouter does): the key's own count, whatever used the key.
 
 **Share extension** (`GloseShare`). "Partager > Glose" on a text, in any app: the first way in.
 

@@ -49,7 +49,7 @@ final class FakeTransport: HTTPTransport, @unchecked Sendable {
     }
 }
 
-/// A provider's answer, as a file of `Fixtures/`. The three there today are written by hand in the shape OpenRouter's
+/// A provider's answer, as a file of `Fixtures/`. Those there today are written by hand in the shape OpenRouter's
 /// and Ollama's documentation give (no key was at hand): replace each with a recorded answer when one is.
 enum Fixture {
     struct Missing: Error {}
@@ -57,18 +57,6 @@ enum Fixture {
     static func data(_ name: String) throws -> Data {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures") else { throw Missing() }
         return try Data(contentsOf: url)
-    }
-}
-
-/// Costs told by the provider's explainer, kept for the test to read.
-final class Costs: @unchecked Sendable {
-    private let lock = NSLock()
-    private var told: [Double] = []
-
-    var all: [Double] { lock.withLock { told } }
-
-    func add(_ cost: Double) {
-        lock.withLock { told.append(cost) }
     }
 }
 

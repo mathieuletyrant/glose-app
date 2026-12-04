@@ -31,11 +31,13 @@ public struct Provider: Equatable, Sendable, Codable {
         return !isOpenRouter || !(key ?? "").isEmpty
     }
 
-    /// Nil when the address typed isn't an http(s) URL.
-    var chatCompletions: URL? {
+    var chatCompletions: URL? { url("chat/completions") }
+
+    /// A path under the address. Nil when the address typed isn't an http(s) URL.
+    func url(_ path: String) -> URL? {
         let trimmed = baseURL.trimmingCharacters(in: .whitespaces)
         guard let url = URL(string: trimmed), let scheme = url.scheme, ["http", "https"].contains(scheme), url.host != nil else { return nil }
-        return url.appendingPathComponent("chat/completions")
+        return url.appendingPathComponent(path)
     }
 }
 

@@ -86,7 +86,7 @@ The app is its Settings screen.
 | Clé d'API | The provider's key. Needed for OpenRouter, optional elsewhere | |
 | Modèle | The model's id at the provider | `google/gemini-3.5-flash-lite` |
 | Adresse | The provider's address, up to its `/v1` | `https://openrouter.ai/api/v1` |
-| Ce mois-ci | What the calls cost this month, in dollars (OpenRouter only: it is the one that says) | |
+| Ce mois-ci | What the key spent this month, in dollars, as OpenRouter counts it (OpenRouter only: it is the one that says) | |
 | Langue | The explanations' language: Français, or Anglais simple | Français |
 | Textes pro en local | The provider is never called; the iPhone's own model explains | off |
 

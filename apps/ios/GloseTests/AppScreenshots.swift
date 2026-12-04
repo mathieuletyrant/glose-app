@@ -20,13 +20,13 @@ struct AppScreenshots {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = SettingsStore(defaults: defaults)
-        store.addCost(0.42)
         // The key itself never shows: iOS leaves a secure field blank in a capture.
         let secrets = MemorySecrets()
         secrets.apiKey = "sk-or-v1-0123456789"
         for style in Self.styles {
-            let window = try Self.show(SettingsView(store: store, secrets: secrets), style)
-            try await Self.settle()
+            let window = try Self.show(SettingsView(store: store, secrets: secrets, transport: Sample.KeyTransport()), style)
+            // The month's spending is asked a beat after the screen shows.
+            try await Self.settle(3)
             Self.screenshot(window, "01-settings", style)
         }
     }

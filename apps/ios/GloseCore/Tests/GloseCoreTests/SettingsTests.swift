@@ -31,26 +31,6 @@ struct SettingsTests {
         #expect(settings == GloseSettings(mode: .apple))
     }
 
-    @Test func theMonthsSpendingAddsUpAndStartsAgainTheNextMonth() throws {
-        try withStore { store in
-            let december = Date(timeIntervalSince1970: 1_796_400_000)
-            let january = december.addingTimeInterval(40 * 86_400)
-            #expect(store.cost(inMonthOf: december) == 0)
-            store.addCost(0.25, on: december)
-            store.addCost(0.5, on: december)
-            #expect(store.cost(inMonthOf: december) == 0.75)
-            #expect(store.cost(inMonthOf: january) == 0)
-        }
-    }
-
-    @Test func aMonthIsTheCalendarsOwn() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Paris"))
-        // 2026-12-31 23:30 UTC is already January in Paris.
-        let newYearsEve = try #require(ISO8601DateFormatter().date(from: "2026-12-31T23:30:00Z"))
-        #expect(SettingsStore.month(of: newYearsEve, calendar: calendar) == "2027-01")
-    }
-
     @Test func openRouterNeedsAKeyAServerOfOnesOwnDoesNot() {
         #expect(!Provider.openRouter.isSetUp(key: nil))
         #expect(!Provider.openRouter.isSetUp(key: ""))
