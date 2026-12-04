@@ -60,6 +60,6 @@ jobs:
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Glose.xcarchive" \
             -exportOptionsPlist ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
           echo "Uploaded Glose $version ($BUILD) to App Store Connect." >> "$GITHUB_STEP_SUMMARY"
-      - if: always()
+      - if: always() && env.ASC_KEY_P8 != ''
         name: Revoke this run's development certificate
         run: ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8" node .github/scripts/revoke-ci-certificates.mjs
