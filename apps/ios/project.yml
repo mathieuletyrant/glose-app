@@ -55,7 +55,8 @@ targets:
         # The settings, shared with the share extension.
         com.apple.security.application-groups: [group.com.mathieuletyrant.glose]
         # The API key, shared with the share extension: the same group first in both (GloseCore's Keychain).
-        keychain-access-groups: [$(AppIdentifierPrefix)com.mathieuletyrant.glose]
+        # The literal team prefix, not $(AppIdentifierPrefix): scripts/sign-archive.sh signs with this file as it is.
+        keychain-access-groups: [FFGWB5G2PN.com.mathieuletyrant.glose]
     dependencies:
       - target: GloseShare
       - package: GloseCore

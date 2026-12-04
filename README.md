@@ -100,6 +100,9 @@ pnpm test     # GloseCore's tests: the engine on recorded answers, no network (a
 pnpm format   # applies SwiftFormat
 ```
 
+A build goes to TestFlight from the `testflight` workflow: run by hand, or by the `testflight` label on a pull
+request. It needs the `ASC_KEY_P8` secret (an App Store Connect API key) and the app's record in App Store Connect.
+
 | Path | |
 |---|---|
 | `apps/ios/GloseCore` | The engine, a Swift package: builds and tests on Linux |
