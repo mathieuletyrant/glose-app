@@ -10,6 +10,7 @@
 ![Swift](https://img.shields.io/badge/SwiftUI-iOS%2026-f05138?logo=swift&logoColor=white)
 ![Swift 6](https://img.shields.io/badge/Swift-6%20strict-f05138?logo=swift&logoColor=white)
 ![OpenRouter](https://img.shields.io/badge/LLM-OpenRouter%20or%20your%20own-4B4BC8)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 </div>
 
@@ -112,3 +113,8 @@ The CI lints and tests on Linux, then builds the app on macOS with warnings as e
 on a simulator and posts the screens' screenshots on the PR, in light and in dark.
 
 📖 More: [the words](GLOSSARY.md) · [rules for coding agents](AGENTS.md)
+
+## 📄 License
+
+[Apache 2.0](LICENSE). The **Glose** name and logo aren't covered by it ([TRADEMARKS.md](TRADEMARKS.md)):
+a fork you ship to others needs its own name, logo and bundle id.
