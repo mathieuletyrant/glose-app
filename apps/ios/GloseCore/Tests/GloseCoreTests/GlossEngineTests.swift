@@ -106,4 +106,15 @@ struct GlossEngineTests {
         let steps = await collect(settingsEngine(GloseSettings(mode: .llm, localOnly: true), provider: FakeExplainer(answer: .success(fromProvider))).steps(for: sample))
         #expect(steps == [.gloss(fromIPhone)])
     }
+
+    @Test func localOnlyWithoutTheIPhonesModelSaysSoRatherThanAskingForAKey() async {
+        let settings = GloseSettings(mode: .llm, localOnly: true)
+        let engine = GlossEngine(settings: settings, translator: FakeTranslator(), provider: FakeExplainer(answer: .success(fromProvider)), local: FakeExplainer(answer: .failure(.explainerUnavailable)))
+        #expect(await collect(engine.steps(for: sample)) == [.failed(.localOnlyUnavailable)])
+    }
+
+    @Test func withoutLocalOnlyAMissingExplainerStaysAMissingExplainer() async {
+        let engine = GlossEngine(settings: GloseSettings(mode: .llm), translator: FakeTranslator(), provider: nil, local: FakeExplainer(answer: .failure(.explainerUnavailable)))
+        #expect(await collect(engine.steps(for: sample)) == [.failed(.explainerUnavailable)])
+    }
 }

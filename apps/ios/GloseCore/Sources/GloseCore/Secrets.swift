@@ -14,7 +14,12 @@ public extension SecretStore {
     /// The provider's API key.
     var apiKey: String? {
         get { read("provider-api-key") }
-        nonmutating set { write(newValue ?? "", for: "provider-api-key") }
+        nonmutating set { keep(apiKey: newValue ?? "") }
+    }
+
+    /// Keeps the provider's API key, or removes it when empty. False when it wasn't kept: the provider won't be called.
+    @discardableResult func keep(apiKey: String) -> Bool {
+        write(apiKey, for: "provider-api-key")
     }
 }
 

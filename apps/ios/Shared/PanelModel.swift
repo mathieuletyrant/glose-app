@@ -34,6 +34,7 @@ extension GlossFailure {
         case .unreadableAnswer: "La réponse du modèle est illisible. Réessaie, ou change de modèle dans les réglages."
         case .translatorUnavailable: "La traduction d'Apple n'a pas la langue de ce texte : télécharge l'anglais depuis les réglages de Glose, une autre dans l'app Traduire."
         case .explainerUnavailable: "Pas d'explication possible : ajoute une clé d'API dans les réglages de Glose, ou active Apple Intelligence sur l'iPhone."
+        case .localOnlyUnavailable: "Pas d'explication possible : « Textes pro en local » est activé et Apple Intelligence n'est pas disponible sur cet iPhone. Désactive l'option dans les réglages de Glose pour passer par ton fournisseur."
         }
     }
 }

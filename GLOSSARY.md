@@ -56,7 +56,7 @@ explainer), Apple (the translator alone, no explanation), LLM (an explainer alon
 iPhone.
 
 **Failure** (`GlossFailure`). Why a passage got no gloss or no translation: offline, a refused key, an answer that
-can't be read, no translator, no explainer. The panel says each with what to do about it.
+can't be read, no translator, no explainer, local only without the iPhone's own model. The panel says each with what to do about it.
 
 **Panel** (`GlossPanel`, `PanelState`). The sheet that shows a passage's gloss over the app it comes from: the
 translation at once, the tone and the expressions when they come.

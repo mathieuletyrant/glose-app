@@ -12,6 +12,8 @@ struct SettingsView: View {
     private let onClose: (() -> Void)?
     @State private var settings: GloseSettings
     @State private var key: String
+    /// False when the Keychain refused the key: the provider won't be called, and the screen says so.
+    @State private var isKeyKept = true
     @State private var isTrying = false
     @State private var isChoosingModel = false
     /// What the key spent this month. Nil until OpenRouter said, and when it couldn't.
@@ -62,7 +64,7 @@ struct SettingsView: View {
             await checkLanguages()
         }
         .onChange(of: settings) { store.settings = settings }
-        .onChange(of: key) { secrets.apiKey = key }
+        .onChange(of: key) { isKeyKept = secrets.keep(apiKey: key) }
         .task(id: SpendingAsk(provider: settings.provider, key: key, isTrying: isTrying)) { await readSpending() }
         .sheet(isPresented: $isChoosingModel) {
             ModelPicker(provider: settings.provider, key: key, transport: transport, model: $settings.provider.model) { isChoosingModel = false }
@@ -137,7 +139,11 @@ struct SettingsView: View {
         } header: {
             Text(settings.provider.isOpenRouter ? "OpenRouter" : "Fournisseur")
         } footer: {
-            Text("OpenRouter par défaut. Toute adresse compatible OpenAI convient aussi, comme Ollama sur ton serveur.")
+            if isKeyKept {
+                Text("OpenRouter par défaut. Toute adresse compatible OpenAI convient aussi, comme Ollama sur ton serveur.")
+            } else {
+                Label("La clé n'a pas pu être gardée dans le trousseau de l'iPhone : le fournisseur ne sera pas appelé.", systemImage: "exclamationmark.triangle")
+            }
         }
     }
 
@@ -164,7 +170,7 @@ struct SettingsView: View {
     }
 
     private var explanations: some View {
-        Section("Explications") {
+        Section {
             Picker("Langue", selection: $settings.language) {
                 Text("Français").tag(ExplanationLanguage.french)
                 Text("Anglais simple").tag(ExplanationLanguage.simpleEnglish)
@@ -172,6 +178,12 @@ struct SettingsView: View {
             Toggle(isOn: $settings.localOnly) {
                 Text("Textes pro en local")
                 Text("Rien ne quitte l'iPhone")
+            }
+        } header: {
+            Text("Explications")
+        } footer: {
+            if settings.localOnly, settings.mode != .apple {
+                Text("Ton fournisseur n'est jamais appelé : seul Apple Intelligence explique, s'il est disponible sur cet iPhone.")
             }
         }
     }
