@@ -21,7 +21,20 @@ struct GlossEngineTests {
 
     @Test func autoWithoutApplesTranslationStillGivesTheGloss() async {
         let missing = FakeTranslator(answer: .failure(.translatorUnavailable))
-        let steps = await collect(engine(.auto, missing, [FakeExplainer(answer: .success(gloss))]).steps(for: sample))
+        let steps = await collect(engine(.auto, missing, [FakeExplainer(answer: .success(gloss), delay: .milliseconds(80))]).steps(for: sample))
+        #expect(steps == [.noQuickTranslation(.translatorUnavailable), .gloss(gloss)])
+    }
+
+    @Test func autoSaysBothReasonsWhenNeitherAppleNorAnExplainerAnswers() async {
+        let missing = FakeTranslator(answer: .failure(.translatorUnavailable))
+        let none = FakeExplainer(answer: .failure(.explainerUnavailable), delay: .milliseconds(80))
+        let steps = await collect(engine(.auto, missing, [none]).steps(for: sample))
+        #expect(steps == [.noQuickTranslation(.translatorUnavailable), .failed(.explainerUnavailable)])
+    }
+
+    @Test func aMissingQuickTranslationIsNotSaidAfterTheGloss() async {
+        let late = FakeTranslator(answer: .failure(.translatorUnavailable), delay: .milliseconds(80))
+        let steps = await collect(engine(.auto, late, [FakeExplainer(answer: .success(gloss))]).steps(for: sample))
         #expect(steps == [.gloss(gloss)])
     }
 

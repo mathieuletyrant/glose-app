@@ -24,7 +24,7 @@ struct AppScreenshots {
         let secrets = MemorySecrets()
         secrets.apiKey = "sk-or-v1-0123456789"
         for style in Self.styles {
-            let window = try Self.show(SettingsView(store: store, secrets: secrets, transport: Sample.KeyTransport()), style)
+            let window = try Self.show(SettingsView(store: store, secrets: secrets, transport: Sample.KeyTransport(), translatorInstalled: { false }), style)
             // The month's spending is asked a beat after the screen shows.
             try await Self.settle(3)
             Self.screenshot(window, "01-settings", style)

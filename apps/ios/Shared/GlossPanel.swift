@@ -31,7 +31,7 @@ struct GlossPanel: View {
                 translation
                 if let tone = state.gloss?.tone { toneCard(tone) }
                 if let expressions = state.gloss?.expressions, !expressions.isEmpty { list(expressions) }
-                if let failure = state.failure {
+                ForEach(state.failures, id: \.message) { failure in
                     Label(failure.message, systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

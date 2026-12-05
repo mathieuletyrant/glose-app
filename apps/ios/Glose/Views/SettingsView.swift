@@ -1,34 +1,51 @@
 import GloseCore
 import SwiftUI
+import Translation
 
 /// The settings: who translates, the provider and its key, the explanations, and a passage to try them on.
 struct SettingsView: View {
     private let store: SettingsStore
     private let secrets: any SecretStore
     private let transport: any HTTPTransport
+    private let translatorInstalled: @Sendable () async -> Bool
     @State private var settings: GloseSettings
     @State private var key: String
     @State private var isTrying = false
     /// What the key spent this month. Nil until OpenRouter said, and when it couldn't.
     @State private var spent: Double?
+    /// Apple's languages aren't on the iPhone: their download is offered.
+    @State private var needsLanguages = false
+    /// Set, and set again, to ask iOS for the languages' download.
+    @State private var download: TranslationSession.Configuration?
 
-    init(store: SettingsStore = .shared, secrets: any SecretStore = Keychain(), transport: any HTTPTransport = URLSessionTransport()) {
+    init(
+        store: SettingsStore = .shared,
+        secrets: any SecretStore = Keychain(),
+        transport: any HTTPTransport = URLSessionTransport(),
+        translatorInstalled: @escaping @Sendable () async -> Bool = AppleTranslator.isInstalled
+    ) {
         self.store = store
         self.secrets = secrets
         self.transport = transport
+        self.translatorInstalled = translatorInstalled
         _settings = State(initialValue: store.settings)
         _key = State(initialValue: secrets.apiKey ?? "")
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                translation
-                provider
-                explanations
-                trial
-            }
-            .navigationTitle("Réglages")
+        // No navigation bar: the title is the first thing on the screen, as in the mock-up.
+        Form {
+            translation
+            provider
+            explanations
+            trial
+        }
+        .contentMargins(.top, 8, for: .scrollContent)
+        .task { needsLanguages = await !translatorInstalled() }
+        // iOS shows its own sheet for the download; asked from here, never from the panel.
+        .translationTask(download) { session in
+            try? await session.prepareTranslation()
+            needsLanguages = await !translatorInstalled()
         }
         .onChange(of: settings) { store.settings = settings }
         .onChange(of: key) { secrets.apiKey = key }
@@ -47,10 +64,28 @@ struct SettingsView: View {
                 Text("LLM").tag(TranslationMode.llm)
             }
             .pickerStyle(.segmented)
+            if needsLanguages, settings.mode != .llm {
+                Button("Télécharger les langues d'Apple", action: askForLanguages)
+            }
         } header: {
-            Text("Traduction")
+            VStack(alignment: .leading, spacing: 22) {
+                Text("Réglages")
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(Color.primary)
+                    .textCase(nil)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Traduction")
+            }
         } footer: {
-            Text(modeHelp)
+            Text(needsLanguages && settings.mode != .llm ? "\(modeHelp) La traduction d'Apple attend ses langues : l'anglais et le français." : modeHelp)
+        }
+    }
+
+    private func askForLanguages() {
+        if download == nil {
+            download = TranslationSession.Configuration(source: AppleTranslator.english, target: AppleTranslator.french)
+        } else {
+            download?.invalidate()
         }
     }
 

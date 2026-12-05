@@ -32,8 +32,8 @@ extension GlossFailure {
         case .keyRefused: "Le fournisseur refuse la clé d'API. Vérifie-la dans les réglages de Glose."
         case let .providerFailed(status): "Le fournisseur a répondu par une erreur (\(status)). Réessaie dans un instant."
         case .unreadableAnswer: "La réponse du modèle est illisible. Réessaie, ou change de modèle dans les réglages."
-        case .translatorUnavailable: "La traduction d'Apple n'est pas installée : télécharge l'anglais et le français dans l'app Traduire."
-        case .explainerUnavailable: "Aucun modèle pour expliquer : ajoute une clé d'API dans les réglages de Glose."
+        case .translatorUnavailable: "La traduction d'Apple n'est pas installée : télécharge ses langues depuis les réglages de Glose."
+        case .explainerUnavailable: "Pas d'explication possible : ajoute une clé d'API dans les réglages de Glose, ou active Apple Intelligence sur l'iPhone."
         }
     }
 }

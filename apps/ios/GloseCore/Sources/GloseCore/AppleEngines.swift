@@ -5,15 +5,21 @@ import Translation
 
 /// Apple's Translation, English to French, when both languages are installed on the iPhone: instant and offline.
 public struct AppleTranslator: Translator {
+    public static let english = Locale.Language(identifier: "en")
+    public static let french = Locale.Language(identifier: "fr")
+
     public init() {}
 
+    /// Whether Apple's languages are on the iPhone. When not, the Settings offer their download.
+    public static func isInstalled() async -> Bool {
+        await LanguageAvailability().status(from: english, to: french) == .installed
+    }
+
     public func translate(_ passage: String) async throws(GlossFailure) -> String {
-        let english = Locale.Language(identifier: "en")
-        let french = Locale.Language(identifier: "fr")
         // A language to download would ask the user first: the panel has no time for that, the explainer answers.
-        guard await LanguageAvailability().status(from: english, to: french) == .installed else { throw .translatorUnavailable }
+        guard await Self.isInstalled() else { throw .translatorUnavailable }
         do {
-            return try await TranslationSession(installedSource: english, target: french).translate(passage).targetText
+            return try await TranslationSession(installedSource: Self.english, target: Self.french).translate(passage).targetText
         } catch {
             throw .translatorUnavailable
         }
