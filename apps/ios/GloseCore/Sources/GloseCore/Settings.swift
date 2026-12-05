@@ -78,6 +78,12 @@ public struct GloseSettings: Equatable, Sendable, Codable {
         self.localOnly = localOnly
     }
 
+    /// Whether the explanations wait for a key: the provider would be called, and can't be yet. Never with local
+    /// only, where it isn't called.
+    public func needsKey(_ key: String?) -> Bool {
+        !localOnly && mode != .apple && provider.isOpenRouter && !provider.isSetUp(key: key)
+    }
+
     /// Settings saved by an older version miss the newer keys: each takes its default.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)

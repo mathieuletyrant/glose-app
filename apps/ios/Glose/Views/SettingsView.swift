@@ -8,6 +8,8 @@ struct SettingsView: View {
     private let secrets: any SecretStore
     private let transport: any HTTPTransport
     private let translatorInstalled: @Sendable () async -> Bool
+    /// Closes the settings when they are shown over the home. Nil when they are the whole screen.
+    private let onClose: (() -> Void)?
     @State private var settings: GloseSettings
     @State private var key: String
     @State private var isTrying = false
@@ -23,8 +25,10 @@ struct SettingsView: View {
         store: SettingsStore = .shared,
         secrets: any SecretStore = Keychain(),
         transport: any HTTPTransport = URLSessionTransport(),
-        translatorInstalled: @escaping @Sendable () async -> Bool = AppleTranslator.isInstalled
+        translatorInstalled: @escaping @Sendable () async -> Bool = AppleTranslator.isInstalled,
+        onClose: (() -> Void)? = nil
     ) {
+        self.onClose = onClose
         self.store = store
         self.secrets = secrets
         self.transport = transport
@@ -73,11 +77,17 @@ struct SettingsView: View {
             }
         } header: {
             VStack(alignment: .leading, spacing: 22) {
-                Text("Réglages")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(Color.primary)
-                    .textCase(nil)
-                    .accessibilityAddTraits(.isHeader)
+                HStack {
+                    Text("Réglages")
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(Color.primary)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if let onClose {
+                        Button("OK", action: onClose).font(.body.weight(.semibold))
+                    }
+                }
+                .textCase(nil)
                 Text("Traduction")
             }
         } footer: {

@@ -15,6 +15,18 @@ private let screenshotsDirectory = ProcessInfo.processInfo.environment["GLOSE_SC
 @MainActor
 @Suite(.serialized, .enabled(if: screenshotsDirectory != nil, "needs a folder for the screenshots"))
 struct AppScreenshots {
+    /// The home before a key is typed: it asks for one.
+    @Test func home() async throws {
+        let suite = "glose-screenshots-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for style in Self.styles {
+            let window = try Self.show(HomeView(store: SettingsStore(defaults: defaults), secrets: MemorySecrets(), transport: Sample.KeyTransport()), style)
+            try await Self.settle(1)
+            Self.screenshot(window, "00-home", style)
+        }
+    }
+
     @Test func settings() async throws {
         let suite = "glose-screenshots-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
