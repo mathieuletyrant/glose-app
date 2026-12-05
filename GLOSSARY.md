@@ -3,7 +3,8 @@
 The words Glose's code, docs and reviews use for its moving parts. One name per thing. A word under _Avoid_ names the
 same thing and shouldn't be used for it. The interface is in French: its word for a term is given when it shows one.
 
-**Passage**. The English text to explain: a word, a sentence, a message. What the user shares or touches.
+**Passage**. The text to explain, in any language but the reader's: a word, a sentence, a message. What the user
+shares or touches.
 _Avoid_: text, input, selection, source
 
 **Gloss** (`Gloss`). What Glose gives for a passage: its translation in context, its tone, and its expressions. One
@@ -26,7 +27,13 @@ tells the panel each step in order.
 **Step** (`GlossStep`). What the engine tells while it works: a quick translation, the gloss, or a failure.
 
 **Translator** (`Translator`, `AppleTranslator`). Gives the quick translation: Apple's Translation framework, on the
-iPhone, when English and French are installed.
+iPhone, when the passage's language and French are installed.
+
+**Detector** (`LanguageDetector`, `AppleLanguageDetector`). Says what language a passage is written in. The
+translator translates from it, and the panel reads the passage out loud in it.
+
+**Reader's language** (`PassageLanguage.reader`). French: what a passage is translated into. A passage already in it
+has no quick translation.
 
 **Explainer** (`Explainer`). Makes a gloss with a language model. Two exist: the **provider's**
 (`ProviderExplainer`), and **the iPhone's own** (`LocalExplainer`, Apple's Foundation Models), which is the fallback

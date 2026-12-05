@@ -4,7 +4,7 @@
 
 # Glose
 
-**Understand English in one gesture, anywhere on your iPhone.**
+**Understand any language in one gesture, anywhere on your iPhone.**
 
 [![CI](https://github.com/mathieuletyrant/glose-app/actions/workflows/ci.yml/badge.svg)](https://github.com/mathieuletyrant/glose-app/actions/workflows/ci.yml)
 ![Swift](https://img.shields.io/badge/SwiftUI-iOS%2026-f05138?logo=swift&logoColor=white)
@@ -14,12 +14,12 @@
 
 </div>
 
-You read a mail, a Slack message or a doc in English and one sentence resists. Select it, touch
+You read a mail, a Slack message or a doc in another language and one sentence resists. Select it, touch
 **Partager → Glose**: a panel slides over the app you are in, with the translation at once, then what
 the sentence means *here*: its tone, and each idiom, piece of jargon or acronym explained.
 
 A *glose* is the explanation of a difficult word. The interface is in French, for a French speaker
-who works in English.
+who reads in other languages, English first.
 
 > [!NOTE]
 > Glose is at its beginning: iPhone only, iOS 26 or later, built from Xcode for now. No App Store or
@@ -28,11 +28,11 @@ who works in English.
 ## ✨ What it does
 
 **The panel**
-- ⚡ **Translation at once**: Apple's Translation answers instantly when English and French are installed on the iPhone, free and offline.
+- ⚡ **Translation at once**: Apple's Translation answers instantly when the passage's language and French are installed on the iPhone, free and offline.
 - 🎯 **Then in context**: a fast model gives the translation as a French colleague would say it, and replaces Apple's.
 - 🗣️ **Tone**: one sentence on the register and the intent (friendly, pressing, ironic…) and what is expected of you.
 - 🧩 **Expressions**: the idioms, phrasal verbs, jargon and acronyms of the passage, each with what it means there.
-- 📋 **Copier** copies the translation, 🔊 **Écouter** says the passage out loud in English.
+- 📋 **Copier** copies the translation, 🔊 **Écouter** says the passage out loud in its language.
 
 **Your text, your choice**
 - 🔑 **Your provider**: OpenRouter by default, with your key, kept in the Keychain. Any address that speaks OpenAI's chat completions works too (Ollama on a home server, with or without a key).
@@ -52,7 +52,8 @@ explainer explains side by side; the panel shows each answer as it comes.
  any app                      Glose                                   
 ┌──────────────┐   share   ┌──────────────────────────────────────┐
 │ a sentence   │ ────────▶ │ Apple Translation ──▶ translation    │  at once, on the iPhone
-│ in English   │           │                                      │
+│ in any       │           │                                      │
+│ language     │           │                                      │
 └──────────────┘           │ explainer ──▶ translation in context │  1 to 3 s
                            │               tone · expressions     │
                            └──────────────────────────────────────┘

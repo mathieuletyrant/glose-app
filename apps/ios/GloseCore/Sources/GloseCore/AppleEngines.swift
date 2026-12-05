@@ -3,17 +3,23 @@ import Foundation
 import FoundationModels
 import Translation
 
-/// Apple's Translation, English to French, when both languages are installed on the iPhone: instant and offline.
+/// Apple's Translation, from the passage's language to French, when both are installed on the iPhone: instant and
+/// offline.
 public struct AppleTranslator: Translator {
-    public init() {}
+    private let detector: any LanguageDetector
+
+    public init(detector: any LanguageDetector = AppleLanguageDetector()) {
+        self.detector = detector
+    }
 
     public func translate(_ passage: String) async throws(GlossFailure) -> String {
-        let english = Locale.Language(identifier: "en")
-        let french = Locale.Language(identifier: "fr")
+        guard let language = PassageLanguage.toTranslate(passage, detector: detector) else { throw .translatorUnavailable }
+        let source = Locale.Language(identifier: language)
+        let french = Locale.Language(identifier: PassageLanguage.reader)
         // A language to download would ask the user first: the panel has no time for that, the explainer answers.
-        guard await LanguageAvailability().status(from: english, to: french) == .installed else { throw .translatorUnavailable }
+        guard await LanguageAvailability().status(from: source, to: french) == .installed else { throw .translatorUnavailable }
         do {
-            return try await TranslationSession(installedSource: english, target: french).translate(passage).targetText
+            return try await TranslationSession(installedSource: source, target: french).translate(passage).targetText
         } catch {
             throw .translatorUnavailable
         }
@@ -49,7 +55,7 @@ public struct LocalExplainer: Explainer {
 /// The shape the iPhone's model fills: the gloss's fields, each with its guide.
 @Generable
 struct LocalGloss {
-    @Guide(description: "The passage in natural French, in context: idioms and jargon by their meaning, never word for word. Proper nouns and acronyms stay as they are.")
+    @Guide(description: "The passage in natural French, in context: idioms and jargon by their meaning, never word for word. Proper nouns and acronyms stay as they are. A passage already in French is given as it is.")
     var translation: String
     @Guide(description: "One short sentence on the register and the intent of the passage. An empty string for a single word or a neutral sentence.")
     var tone: String

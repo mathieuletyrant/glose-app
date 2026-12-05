@@ -1,4 +1,4 @@
-/// Translates a passage at once, without its context: Apple's Translation on the iPhone.
+/// Translates a passage at once, from its language, without its context: Apple's Translation on the iPhone.
 public protocol Translator: Sendable {
     func translate(_ passage: String) async throws(GlossFailure) -> String
 }

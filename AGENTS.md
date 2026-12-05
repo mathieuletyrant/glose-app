@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Glose: an iPhone app that explains English in one gesture, from any app; [`README.md`](README.md) says what it does
-and where it is going. Words: [`GLOSSARY.md`](GLOSSARY.md). What SwiftFormat, SwiftLint, the compiler and the tests
-enforce is not repeated here: their messages say the rule.
+Glose: an iPhone app that explains a text in any language in one gesture, from any app; [`README.md`](README.md) says
+what it does and where it is going. Words: [`GLOSSARY.md`](GLOSSARY.md). What SwiftFormat, SwiftLint, the compiler and
+the tests enforce is not repeated here: their messages say the rule.
 
 | Path | Role |
 | --- | --- |
