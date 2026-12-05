@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var settings: GloseSettings
     @State private var key: String
     @State private var isTrying = false
+    @State private var isChoosingModel = false
     /// What the key spent this month. Nil until OpenRouter said, and when it couldn't.
     @State private var spent: Double?
     /// Apple's languages aren't on the iPhone: their download is offered.
@@ -50,6 +51,9 @@ struct SettingsView: View {
         .onChange(of: settings) { store.settings = settings }
         .onChange(of: key) { secrets.apiKey = key }
         .task(id: SpendingAsk(provider: settings.provider, key: key, isTrying: isTrying)) { await readSpending() }
+        .sheet(isPresented: $isChoosingModel) {
+            ModelPicker(provider: settings.provider, key: key, transport: transport, model: $settings.provider.model) { isChoosingModel = false }
+        }
         .sheet(isPresented: $isTrying) {
             GlossPanel(passage: Self.trialPassage, engine: .live(store: store, secrets: secrets)) { isTrying = false }
                 .presentationDetents([.medium, .large])
@@ -103,9 +107,15 @@ struct SettingsView: View {
                 SecureField(settings.provider.isOpenRouter ? "sk-or-v1-…" : "Facultative", text: $key)
                     .multilineTextAlignment(.trailing)
             }
-            LabeledContent("Modèle") {
-                code(TextField(Provider.openRouter.model, text: $settings.provider.model))
+            Button { isChoosingModel = true } label: {
+                LabeledContent("Modèle") {
+                    HStack(spacing: 6) {
+                        Text(settings.provider.model.isEmpty ? "Choisir" : settings.provider.model).lineLimit(1)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    }
+                }
             }
+            .tint(.primary)
             LabeledContent("Adresse") {
                 code(TextField(Provider.openRouter.baseURL, text: $settings.provider.baseURL))
                     .keyboardType(.URL)

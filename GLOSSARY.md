@@ -46,6 +46,9 @@ any address that speaks OpenAI's chat completions (Ollama on a home server). An 
 an API key.
 _Avoid_: backend, server, API
 
+**Model** (`ProviderModel`, `ModelList`, "Modèle"). What a provider runs to make a gloss, chosen in the provider's
+list. A **recommended** one is among the best whose thousand glosses cost a dollar at most.
+
 **Translation mode** (`TranslationMode`, "Traduction"). Who translates: Auto (the translator at once, then an
 explainer), Apple (the translator alone, no explanation), LLM (an explainer alone).
 

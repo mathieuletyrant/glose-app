@@ -35,12 +35,27 @@ enum Sample {
         }
     }
 
-    /// OpenRouter's answer about the key, for the Settings' "Ce mois-ci".
+    /// OpenRouter's answers to the Settings: the key's month for "Ce mois-ci", and a few models to choose from.
     struct KeyTransport: HTTPTransport {
-        func send(_: URLRequest) async throws -> (body: Data, status: Int) {
-            (Data(#"{"data": {"usage_monthly": 0.42}}"#.utf8), 200)
+        func send(_ request: URLRequest) async throws -> (body: Data, status: Int) {
+            let body = request.url?.lastPathComponent == "models" ? Sample.models : #"{"data": {"usage_monthly": 0.42}}"#
+            return (Data(body.utf8), 200)
         }
     }
+
+    private static let models = """
+    {"data": [
+      {"id": "anthropic/claude-haiku-5.5", "name": "Anthropic: Claude Haiku 5.5", "pricing": {"prompt": "0.0000001", "completion": "0.0000005"},
+       "benchmarks": {"artificial_analysis": {"intelligence_index": 37}}},
+      {"id": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek: DeepSeek V4.1 Flash 1017", "pricing": {"prompt": "0.00000004", "completion": "0.00000015"},
+       "benchmarks": {"artificial_analysis": {"intelligence_index": 32}}},
+      {"id": "google/gemini-3.5-flash-lite", "name": "Google: Gemini 3.5 Flash Lite", "pricing": {"prompt": "0.0000003", "completion": "0.0000025"},
+       "benchmarks": {"artificial_analysis": {"intelligence_index": 12}}},
+      {"id": "anthropic/claude-fable-5.1", "name": "Anthropic: Claude Fable 5.1", "pricing": {"prompt": "0.00001", "completion": "0.00005"},
+       "benchmarks": {"artificial_analysis": {"intelligence_index": 50}}},
+      {"id": "~recursive/flint-latest:free", "name": "Recursive: Flint (free)", "pricing": {"prompt": "0", "completion": "0"}}
+    ]}
+    """
 
     private struct FixedTranslator: Translator {
         let answers: Answers
