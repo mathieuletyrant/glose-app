@@ -32,7 +32,7 @@ struct HomeView: View {
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom) { tryButton }
         .sheet(isPresented: $isShowingSettings, onDismiss: { needsKey = store.settings.needsKey(secrets.apiKey) }, content: {
-            SettingsView(store: store, secrets: secrets, transport: transport) { isShowingSettings = false }
+            SettingsView(store: store, secrets: secrets, transport: transport, onClose: { isShowingSettings = false })
         })
         .sheet(isPresented: $isTrying) {
             GlossPanel(passage: SettingsView.trialPassage, engine: .live(store: store, secrets: secrets)) { isTrying = false }
