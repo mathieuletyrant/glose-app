@@ -170,6 +170,8 @@ struct HomeView: View {
         .controlSize(.large)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+        // The home scrolls under the button: a ground keeps both readable.
+        .background(.bar)
     }
 }
 

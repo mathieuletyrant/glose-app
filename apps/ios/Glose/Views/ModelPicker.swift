@@ -80,12 +80,12 @@ struct ModelPicker: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(listed.name).foregroundStyle(Color.primary)
                     if listed.name != listed.id {
-                        Text(listed.id).font(.caption).foregroundStyle(.secondary)
+                        Text(listed.id).font(.caption).foregroundStyle(Color.secondary)
                     }
                 }
                 Spacer()
                 if let cost = Self.cost(listed) {
-                    Text(cost).font(.footnote).foregroundStyle(.secondary)
+                    Text(cost).font(.footnote).foregroundStyle(Color.secondary)
                 }
                 if listed.id == model {
                     Image(systemName: "checkmark")

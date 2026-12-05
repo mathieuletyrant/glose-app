@@ -47,7 +47,8 @@ struct AppScreenshots {
         for style in Self.styles {
             let picker = ModelPicker(provider: .openRouter, key: "sk-or-v1-0123456789", transport: Sample.KeyTransport(), model: .constant(Provider.openRouter.model)) {}
             let window = try Self.show(picker, style)
-            try await Self.settle(2)
+            // The list is read once the screen shows; the first window of a run is slow to.
+            try await Self.settle(4)
             Self.screenshot(window, "05-models", style)
         }
     }
