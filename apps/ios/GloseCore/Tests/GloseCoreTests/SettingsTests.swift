@@ -82,7 +82,29 @@ struct PanelStateTests {
         state.apply(.failed(.offline))
         #expect(state.translation == "Rapide")
         #expect(state.failure == .offline)
+        #expect(state.failures == [.offline])
         #expect(!state.isRefining)
+    }
+
+    @Test func aMissingQuickTranslationIsNotSaidWhileTheGlossMayCome() {
+        var state = PanelState()
+        state.apply(.noQuickTranslation(.translatorUnavailable))
+        #expect(state.failures.isEmpty)
+        #expect(state.isWaiting)
+    }
+
+    @Test func aMissingQuickTranslationIsNotSaidOnceTheGlossIsThere() {
+        var state = PanelState()
+        state.apply(.noQuickTranslation(.translatorUnavailable))
+        state.apply(.gloss(gloss))
+        #expect(state.failures.isEmpty)
+    }
+
+    @Test func whenNeitherAnsweredBothReasonsAreSaidApplesFirst() {
+        var state = PanelState()
+        state.apply(.noQuickTranslation(.translatorUnavailable))
+        state.apply(.failed(.explainerUnavailable))
+        #expect(state.failures == [.translatorUnavailable, .explainerUnavailable])
     }
 
     @Test func appleModeEndsOnItsTranslation() {

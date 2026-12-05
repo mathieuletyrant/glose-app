@@ -6,20 +6,28 @@ import Translation
 /// Apple's Translation, from the passage's language to French, when both are installed on the iPhone: instant and
 /// offline.
 public struct AppleTranslator: Translator {
+    public static let english = Locale.Language(identifier: "en")
+    public static let french = Locale.Language(identifier: PassageLanguage.reader)
+
     private let detector: any LanguageDetector
 
     public init(detector: any LanguageDetector = AppleLanguageDetector()) {
         self.detector = detector
     }
 
+    /// Whether English and French, the languages most passages need, are on the iPhone. When not, the Settings offer
+    /// their download; another language is downloaded in Apple's Translate app.
+    public static func isInstalled() async -> Bool {
+        await LanguageAvailability().status(from: english, to: french) == .installed
+    }
+
     public func translate(_ passage: String) async throws(GlossFailure) -> String {
         guard let language = PassageLanguage.toTranslate(passage, detector: detector) else { throw .translatorUnavailable }
         let source = Locale.Language(identifier: language)
-        let french = Locale.Language(identifier: PassageLanguage.reader)
         // A language to download would ask the user first: the panel has no time for that, the explainer answers.
-        guard await LanguageAvailability().status(from: source, to: french) == .installed else { throw .translatorUnavailable }
+        guard await LanguageAvailability().status(from: source, to: Self.french) == .installed else { throw .translatorUnavailable }
         do {
-            return try await TranslationSession(installedSource: source, target: french).translate(passage).targetText
+            return try await TranslationSession(installedSource: source, target: Self.french).translate(passage).targetText
         } catch {
             throw .translatorUnavailable
         }

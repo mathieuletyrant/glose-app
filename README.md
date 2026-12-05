@@ -28,7 +28,7 @@ who reads in other languages, English first.
 ## ✨ What it does
 
 **The panel**
-- ⚡ **Translation at once**: Apple's Translation answers instantly when the passage's language and French are installed on the iPhone, free and offline.
+- ⚡ **Translation at once**: Apple's Translation answers instantly when the passage's language and French are installed on the iPhone, free and offline. The Settings offer the download of English and French when they are missing.
 - 🎯 **Then in context**: a fast model gives the translation as a French colleague would say it, and replaces Apple's.
 - 🗣️ **Tone**: one sentence on the register and the intent (friendly, pressing, ironic…) and what is expected of you.
 - 🧩 **Expressions**: the idioms, phrasal verbs, jargon and acronyms of the passage, each with what it means there.

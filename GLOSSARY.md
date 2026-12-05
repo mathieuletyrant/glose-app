@@ -24,7 +24,8 @@ _Avoid_: word, term (that is the expression's text), entry
 **Engine** (`GlossEngine`). Glosses a passage: it runs the translator and the explainers the settings ask for, and
 tells the panel each step in order.
 
-**Step** (`GlossStep`). What the engine tells while it works: a quick translation, the gloss, or a failure.
+**Step** (`GlossStep`). What the engine tells while it works: a quick translation or why there is none, the gloss, or
+a failure.
 
 **Translator** (`Translator`, `AppleTranslator`). Gives the quick translation: Apple's Translation framework, on the
 iPhone, when the passage's language and French are installed.

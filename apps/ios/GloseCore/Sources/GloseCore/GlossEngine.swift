@@ -5,6 +5,8 @@ public enum GlossStep: Equatable, Sendable {
     /// Apple's translation, shown until the gloss comes. Never after the gloss.
     case quickTranslation(String)
     case gloss(Gloss)
+    /// Apple gave no quick translation, and why. The gloss may still come: only said before it.
+    case noQuickTranslation(GlossFailure)
     /// No gloss will come (in Apple mode: no translation). A quick translation already shown stays.
     case failed(GlossFailure)
 }
@@ -54,8 +56,8 @@ public struct GlossEngine: Sendable {
         do {
             try await order.quick(translator.translate(passage))
         } catch {
-            // With an explainer on its way, a missing quick translation is no failure: the gloss carries one.
-            if mode == .apple { await order.failed(error) }
+            // With an explainer on its way, a missing quick translation is no failure yet: the gloss carries one.
+            if mode == .apple { await order.failed(error) } else { await order.noQuick(error) }
         }
     }
 
@@ -85,6 +87,10 @@ private actor StepOrder {
 
     func quick(_ translation: String) {
         if !glossed { continuation.yield(.quickTranslation(translation)) }
+    }
+
+    func noQuick(_ failure: GlossFailure) {
+        if !glossed { continuation.yield(.noQuickTranslation(failure)) }
     }
 
     func gloss(_ gloss: Gloss) {
