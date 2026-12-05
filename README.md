@@ -92,7 +92,7 @@ The app is its home and its Settings screen.
 | Adresse | The provider's address, up to its `/v1` | `https://openrouter.ai/api/v1` |
 | Ce mois-ci | What the key spent this month, in dollars, as OpenRouter counts it (OpenRouter only: it is the one that says) | |
 | Langue | The explanations' language: Français, or Anglais simple | Français |
-| Textes pro en local | The provider is never called; the iPhone's own model explains | off |
+| Textes pro en local | The provider is never called; the iPhone's own model explains, and the panel says so when it is missing | off |
 
 </details>
 

@@ -26,7 +26,7 @@ struct PanelModelTests {
         #expect(model.state.translation == nil)
     }
 
-    @Test(arguments: [GlossFailure.emptyPassage, .offline, .keyRefused, .providerFailed(status: 502), .unreadableAnswer, .translatorUnavailable, .explainerUnavailable])
+    @Test(arguments: [GlossFailure.emptyPassage, .offline, .keyRefused, .providerFailed(status: 502), .unreadableAnswer, .translatorUnavailable, .explainerUnavailable, .localOnlyUnavailable])
     func everyFailureHasItsSentence(failure: GlossFailure) {
         #expect(failure.message.count > 10)
     }

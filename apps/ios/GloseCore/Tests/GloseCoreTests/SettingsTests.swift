@@ -56,6 +56,9 @@ struct SettingsTests {
         #expect(secrets.apiKey == "sk-or-v1-test")
         secrets.apiKey = ""
         #expect(secrets.apiKey == nil)
+        #expect(secrets.keep(apiKey: "sk-or-v1-kept"))
+        #expect(secrets.apiKey == "sk-or-v1-kept")
+        #expect(!RefusingSecrets().keep(apiKey: "sk-or-v1-lost"))
     }
 }
 
@@ -124,4 +127,10 @@ struct PanelStateTests {
         #expect(!state.isRefining)
         #expect(state.failure == nil)
     }
+}
+
+/// A Keychain that keeps nothing: what a build signed without its Keychain group does.
+private struct RefusingSecrets: SecretStore {
+    func read(_: String) -> String? { nil }
+    func write(_: String, for _: String) -> Bool { false }
 }

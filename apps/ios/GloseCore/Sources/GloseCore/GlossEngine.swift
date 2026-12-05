@@ -17,18 +17,21 @@ public struct GlossEngine: Sendable {
     private let translator: any Translator
     /// Tried in order until one answers.
     private let explainers: [any Explainer]
+    /// The settings allow the iPhone's own explainer alone: its absence isn't fixed with a key.
+    private let localOnly: Bool
 
-    public init(mode: TranslationMode, translator: any Translator, explainers: [any Explainer]) {
+    public init(mode: TranslationMode, translator: any Translator, explainers: [any Explainer], localOnly: Bool = false) {
         self.mode = mode
         self.translator = translator
         self.explainers = explainers
+        self.localOnly = localOnly
     }
 
     /// The engine the settings ask for. `provider` is nil when none is set up (no key). The iPhone's own explainer is
     /// the fallback without network, and the only one with "Textes pro en local".
     public init(settings: GloseSettings, translator: any Translator, provider: (any Explainer)?, local: any Explainer) {
         let explainers: [any Explainer] = settings.localOnly ? [local] : [provider, local].compactMap(\.self)
-        self.init(mode: settings.mode, translator: translator, explainers: explainers)
+        self.init(mode: settings.mode, translator: translator, explainers: explainers, localOnly: settings.localOnly)
     }
 
     /// The steps of a passage's gloss; the stream ends when nothing more will come. Dropping it cancels the calls.
@@ -72,7 +75,8 @@ public struct GlossEngine: Sendable {
             }
         }
         // The first explainer's reason is the one to fix: the provider's, when there is one.
-        await order.failed(first ?? .explainerUnavailable)
+        let failure = first ?? .explainerUnavailable
+        await order.failed(localOnly && failure == .explainerUnavailable ? .localOnlyUnavailable : failure)
     }
 }
 

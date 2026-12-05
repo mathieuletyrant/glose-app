@@ -42,4 +42,6 @@ public enum GlossFailure: Error, Equatable, Sendable {
     case translatorUnavailable
     /// No explainer can answer: no provider set up, and the iPhone's own model is off or missing.
     case explainerUnavailable
+    /// Local only is on, and the iPhone's own model is off or missing: nothing else may explain.
+    case localOnlyUnavailable
 }
