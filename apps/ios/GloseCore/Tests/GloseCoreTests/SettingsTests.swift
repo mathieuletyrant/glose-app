@@ -40,6 +40,15 @@ struct SettingsTests {
         #expect(!Provider(baseURL: "not a url", model: "gemma").isSetUp(key: "key"))
     }
 
+    @Test func theExplanationsWaitForAKeyOnlyWhenOpenRouterWouldBeCalled() {
+        #expect(GloseSettings().needsKey(nil))
+        #expect(GloseSettings().needsKey(""))
+        #expect(!GloseSettings().needsKey("sk-or-v1-test"))
+        #expect(!GloseSettings(localOnly: true).needsKey(nil))
+        #expect(!GloseSettings(mode: .apple).needsKey(nil))
+        #expect(!GloseSettings(provider: Provider(baseURL: "http://umbrel.local:11434/v1", model: "gemma")).needsKey(nil))
+    }
+
     @Test func theKeyIsKeptAndAnEmptyOneRemovesIt() {
         let secrets = MemorySecrets()
         #expect(secrets.apiKey == nil)

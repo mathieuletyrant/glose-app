@@ -8,7 +8,7 @@ the tests enforce is not repeated here: their messages say the rule.
 | --- | --- |
 | `apps/ios/GloseCore` | The engine, a Swift package: everything Glose does with a passage. Builds and tests on Linux. |
 | `apps/ios/Shared` | The panel, compiled into the app and each extension. |
-| `apps/ios/Glose` | The app: the Settings screen. |
+| `apps/ios/Glose` | The app: the home and the Settings screen. |
 | `apps/ios/GloseShare` | The share extension: "Partager > Glose" on a text. |
 | `apps/ios/GloseTests` | The app's tests and the screenshots the CI posts on the PR. |
 

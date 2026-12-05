@@ -62,6 +62,9 @@ can't be read, no translator, no explainer. The panel says each with what to do 
 translation at once, the tone and the expressions when they come.
 _Avoid_: sheet, popup, result screen
 
+**Home** (`HomeView`, "Accueil"). The app's first screen: what Glose does and how to call it, a passage to try, and
+the way to the settings.
+
 **Settings** (`GloseSettings`, `SettingsStore`, "Réglages"). The translation mode, the provider, the explanations'
 language and local only, shared by the app and its extensions through the App Group. The API key is not a setting: it
 is a secret (`SecretStore`, the Keychain).

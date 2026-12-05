@@ -1,8 +1,12 @@
 # Archives the iOS app and uploads it to App Store Connect, where it lands in TestFlight.
-# By hand (Actions → testflight → Run workflow), or from a pull request with the `testflight` label.
+# Each merge to main that touches the app sends its build. Also by hand (Actions → testflight → Run workflow), or
+# from a pull request with the `testflight` label, to try a build before it is merged.
 name: testflight
 
 on:
+  push:
+    branches: [main]
+    paths: [apps/ios/**, package.json, .github/workflows/testflight.yml]
   workflow_dispatch:
   pull_request:
     types: [labeled]
@@ -12,7 +16,7 @@ concurrency: testflight
 
 jobs:
   upload:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'testflight'
+    if: github.event_name != 'pull_request' || github.event.label.name == 'testflight'
     runs-on: macos-26
     env:
       # The key's ids aren't secret; only the .p8 is. The account's key by default, another through the
