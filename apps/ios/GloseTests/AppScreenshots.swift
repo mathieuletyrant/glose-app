@@ -31,6 +31,15 @@ struct AppScreenshots {
         }
     }
 
+    @Test func models() async throws {
+        for style in Self.styles {
+            let picker = ModelPicker(provider: .openRouter, key: "sk-or-v1-0123456789", transport: Sample.KeyTransport(), model: .constant(Provider.openRouter.model)) {}
+            let window = try Self.show(picker, style)
+            try await Self.settle(2)
+            Self.screenshot(window, "05-models", style)
+        }
+    }
+
     /// Apple's translation on screen while the explainer still works.
     @Test func panelRefining() async throws {
         for style in Self.styles {

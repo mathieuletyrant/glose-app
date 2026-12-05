@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Who translates: Apple first and the explainer after (auto), Apple alone, or the explainer alone.
 public enum TranslationMode: String, Codable, Sendable, CaseIterable {
@@ -32,6 +35,25 @@ public struct Provider: Equatable, Sendable, Codable {
     }
 
     var chatCompletions: URL? { url("chat/completions") }
+
+    /// Reads a path under the address, with the key when there is one. A status that isn't a success is a failure.
+    func get(_ path: String, key: String?, transport: any HTTPTransport) async throws(GlossFailure) -> Data {
+        guard let url = url(path) else { throw .explainerUnavailable }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        if let key, !key.isEmpty { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        let answer: (body: Data, status: Int)
+        do {
+            answer = try await transport.send(request)
+        } catch {
+            throw .offline
+        }
+        switch answer.status {
+        case 200..<300: return answer.body
+        case 401, 403: throw .keyRefused
+        default: throw .providerFailed(status: answer.status)
+        }
+    }
 
     /// A path under the address. Nil when the address typed isn't an http(s) URL.
     func url(_ path: String) -> URL? {

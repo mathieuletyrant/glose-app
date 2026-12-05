@@ -19,22 +19,9 @@ public struct Spending: Sendable {
     /// In dollars, for the current UTC month (OpenRouter's month). Nil when the provider doesn't say, or has no key
     /// to say it for: nothing is called then.
     public func thisMonth() async throws(GlossFailure) -> Double? {
-        guard provider.isOpenRouter, let key, !key.isEmpty, let url = provider.url("key") else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 20
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        let answer: (body: Data, status: Int)
-        do {
-            answer = try await transport.send(request)
-        } catch {
-            throw .offline
-        }
-        switch answer.status {
-        case 200..<300: break
-        case 401, 403: throw .keyRefused
-        default: throw .providerFailed(status: answer.status)
-        }
-        guard let read = try? JSONDecoder().decode(KeyAnswer.self, from: answer.body) else { throw .unreadableAnswer }
+        guard provider.isOpenRouter, let key, !key.isEmpty else { return nil }
+        let body = try await provider.get("key", key: key, transport: transport)
+        guard let read = try? JSONDecoder().decode(KeyAnswer.self, from: body) else { throw .unreadableAnswer }
         return read.data.usageMonthly
     }
 }

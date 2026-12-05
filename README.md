@@ -35,6 +35,7 @@ who works in English.
 - 📋 **Copier** copies the translation, 🔊 **Écouter** says the passage out loud in English.
 
 **Your text, your choice**
+- 🧠 **Your model**: the provider's list, with the few recommended for Glose first (the best ones under a dollar for a thousand explanations) and what each costs.
 - 🔑 **Your provider**: OpenRouter by default, with your key, kept in the Keychain. Any address that speaks OpenAI's chat completions works too (Ollama on a home server, with or without a key).
 - 📴 **Without network**, the iPhone's own model (Apple Intelligence) explains instead, when the iPhone has it.
 - 🔒 **Textes pro en local**: the provider is never called. Nothing leaves the iPhone.
@@ -84,7 +85,7 @@ The app is its Settings screen.
 |---|---|---|
 | Traduction | **Auto**: Apple at once, then the model refines. **Apple**: Apple alone, no explanation. **LLM**: waits for the model | Auto |
 | Clé d'API | The provider's key. Needed for OpenRouter, optional elsewhere | |
-| Modèle | The model's id at the provider | `google/gemini-3.5-flash-lite` |
+| Modèle | Chosen in the provider's list: the recommended ones first, each with what a thousand explanations cost. Any other id can be typed | `google/gemini-3.5-flash-lite` |
 | Adresse | The provider's address, up to its `/v1` | `https://openrouter.ai/api/v1` |
 | Ce mois-ci | What the key spent this month, in dollars, as OpenRouter counts it (OpenRouter only: it is the one that says) | |
 | Langue | The explanations' language: Français, or Anglais simple | Français |
