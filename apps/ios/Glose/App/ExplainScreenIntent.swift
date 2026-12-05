@@ -11,7 +11,9 @@ struct ExplainScreenIntent: AppIntent {
     // The passages are touched in the app: iOS brings it to the front.
     static let supportedModes: IntentModes = .foreground
 
-    @Parameter(title: "Capture", supportedContentTypes: [.image])
+    // Shortcuts fills the capture with what the action before gave ("Prendre une capture d'écran"), without a variable
+    // to pick by hand.
+    @Parameter(title: "Capture", supportedContentTypes: [.image], inputConnectionBehavior: .connectToPreviousIntentResult)
     var capture: IntentFile
 
     @MainActor

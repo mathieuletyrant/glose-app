@@ -8,7 +8,7 @@ struct ActionGuideView: View {
     private static let steps = [
         "Ouvre l'app Raccourcis et crée un raccourci avec le bouton +.",
         "Ajoute l'action « Prendre une capture d'écran ».",
-        "Ajoute ensuite l'action « Expliquer l'écran » de Glose : elle reçoit la capture.",
+        "Ajoute ensuite l'action « Expliquer l'écran » de Glose : elle reçoit la capture. Si « Capture » reste vide, fais un appui long dessus et choisis la capture d'écran.",
         "Dans Réglages › Bouton Action, choisis Raccourci, puis celui que tu viens de créer.",
     ]
 
