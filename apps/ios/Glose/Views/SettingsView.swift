@@ -38,14 +38,22 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        // No navigation bar: the title is the first thing on the screen, as in the mock-up.
-        Form {
-            translation
-            provider
-            explanations
-            trial
+        // An inline title: a large one leaves an empty band above it.
+        NavigationStack {
+            Form {
+                translation
+                provider
+                explanations
+                trial
+            }
+            .navigationTitle("Réglages")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if let onClose {
+                    ToolbarItem(placement: .confirmationAction) { Button("OK", action: onClose) }
+                }
+            }
         }
-        .contentMargins(.top, 8, for: .scrollContent)
         .task { await checkLanguages() }
         // iOS shows its own sheet for the download; asked from here, never from the panel. The session isn't
         // Sendable: the closure stays off the main actor, so that it is never sent from it.
@@ -77,20 +85,7 @@ struct SettingsView: View {
                 Button("Télécharger les langues d'Apple", action: askForLanguages)
             }
         } header: {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack {
-                    Text("Réglages")
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(Color.primary)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    if let onClose {
-                        Button("OK", action: onClose).font(.body.weight(.semibold))
-                    }
-                }
-                .textCase(nil)
-                Text("Traduction")
-            }
+            Text("Traduction")
         } footer: {
             Text(needsLanguages && settings.mode != .llm ? "\(modeHelp) La traduction d'Apple attend ses langues : l'anglais et le français." : modeHelp)
         }

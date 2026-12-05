@@ -18,46 +18,35 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                header
-                example
-                if needsKey { keyCard }
-                steps
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text("Comprendre un texte dans une autre langue, d'un geste.")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                    example
+                    if needsKey { keyCard }
+                    steps
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 24)
+            .background(Color(.systemGroupedBackground))
+            .safeAreaInset(edge: .bottom) { tryButton }
+            // The system's own title and bar button: nothing drawn by hand.
+            .navigationTitle("Glose")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Réglages", systemImage: "gearshape") { isShowingSettings = true }
+                }
+            }
         }
-        .background(Color(.systemGroupedBackground))
-        .safeAreaInset(edge: .bottom) { tryButton }
         .sheet(isPresented: $isShowingSettings, onDismiss: { needsKey = store.settings.needsKey(secrets.apiKey) }, content: {
             SettingsView(store: store, secrets: secrets, transport: transport, onClose: { isShowingSettings = false })
         })
         .sheet(isPresented: $isTrying) {
             GlossPanel(passage: SettingsView.trialPassage, engine: .live(store: store, secrets: secrets)) { isTrying = false }
                 .presentationDetents([.medium, .large])
-        }
-    }
-
-    private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Glose")
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
-                Text("Comprendre un texte dans une autre langue, d'un geste.")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button { isShowingSettings = true } label: {
-                Image(systemName: "gearshape")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.glass)
-            .accessibilityLabel("Réglages")
         }
     }
 
