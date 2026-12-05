@@ -72,7 +72,8 @@ is a secret (`SecretStore`, the Keychain).
 **Spending** (`Spending`, "Ce mois-ci"). What the API key spent this month, in dollars, asked from the provider when
 it says (OpenRouter does): the key's own count, whatever used the key.
 
-**Share extension** (`GloseShare`). "Partager > Glose" on a text, in any app: the first way in.
+**Share extension** (`GloseShare`). "Partager > Glose" on a text, in any app: the first way in. Apps share a text in
+more than one shape (a string, bytes, a file, a styled text): `SharedPassage` reads the passage out of each.
 
 ## Named, not built yet
 
