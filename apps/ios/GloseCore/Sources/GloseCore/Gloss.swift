@@ -38,7 +38,8 @@ public enum GlossFailure: Error, Equatable, Sendable {
     case providerFailed(status: Int)
     /// The model's answer isn't the JSON asked for.
     case unreadableAnswer
-    /// Apple's translation isn't there: English or French isn't installed on this iPhone.
+    /// Apple's translation isn't there: the passage's language or French isn't installed on this iPhone, the
+    /// language couldn't be told, or the passage is in French already.
     case translatorUnavailable
     /// No explainer can answer: no provider set up, and the iPhone's own model is off or missing.
     case explainerUnavailable

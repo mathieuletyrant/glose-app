@@ -34,6 +34,13 @@ struct ProviderExplainerTests {
         #expect(body.messages.last?.content == sample)
     }
 
+    @Test func theModelIsToldOfNoLanguageThePassageWouldBeIn() {
+        let instructions = ExplainerPrompt.instructions(.french)
+        #expect(instructions.contains("another language, whichever it is"))
+        #expect(!instructions.contains("English"))
+        #expect(instructions.contains("already in French is given as it is"))
+    }
+
     @Test func aServerOfOnesOwnIsCalledWithoutAKey() async throws {
         let transport = try FakeTransport(fixture: "ollama-fenced")
         let settings = GloseSettings(provider: Provider(baseURL: "http://umbrel.local:11434/v1/", model: "translategemma:4b"))

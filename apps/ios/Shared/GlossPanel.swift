@@ -154,11 +154,12 @@ struct GlossPanel: View {
         }
     }
 
-    /// The passage said out loud, in English: how it sounds is half of knowing an expression.
+    /// The passage said out loud, in its language: how it sounds is half of knowing an expression.
     private func listen() {
         speaker.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: model.passage)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        // No voice for a language the detector can't tell, or iOS doesn't speak: the iPhone's own voice reads then.
+        utterance.voice = AppleLanguageDetector().language(of: model.passage).flatMap(AVSpeechSynthesisVoice.init(language:))
         speaker.speak(utterance)
     }
 }

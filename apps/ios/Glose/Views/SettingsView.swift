@@ -192,7 +192,7 @@ struct SettingsView: View {
         Section {
             Button("Essayer sur une phrase") { isTrying = true }
         } footer: {
-            Text("Dans n'importe quelle app : sélectionne un texte en anglais, touche Partager, puis Glose.")
+            Text("Dans n'importe quelle app : sélectionne un texte dans une autre langue, touche Partager, puis Glose.")
         }
     }
 

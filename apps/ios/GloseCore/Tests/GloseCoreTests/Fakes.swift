@@ -17,6 +17,12 @@ struct FakeTranslator: Translator {
     }
 }
 
+struct FakeDetector: LanguageDetector {
+    var language: String?
+
+    func language(of _: String) -> String? { language }
+}
+
 struct FakeExplainer: Explainer {
     var answer: Result<Gloss, GlossFailure> = .success(Gloss(translation: "Tu peux t'y attaquer ?"))
     var delay: Duration = .zero
