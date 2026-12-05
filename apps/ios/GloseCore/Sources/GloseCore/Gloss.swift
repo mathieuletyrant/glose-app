@@ -45,4 +45,6 @@ public enum GlossFailure: Error, Equatable, Sendable {
     case explainerUnavailable
     /// Local only is on, and the iPhone's own model is off or missing: nothing else may explain.
     case localOnlyUnavailable
+    /// The capture couldn't be read, or holds no text.
+    case unreadableCapture
 }

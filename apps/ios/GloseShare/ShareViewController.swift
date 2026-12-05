@@ -3,23 +3,44 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// "Partager > Glose": the panel for the text shared, in the sheet iOS shows over the app it comes from.
+/// "Partager > Glose": the panel for the text shared, or the capture to touch for an image, in the sheet iOS shows
+/// over the app it comes from.
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        Task { await show(sharedText()) }
+        Task {
+            let passage = await sharedText()
+            // An image is read only when no text came with it: a selection says better what to explain.
+            if passage.isEmpty, let image = await sharedImage() {
+                show(CaptureView(image: image, engine: { .live() }, keep: LexiconStore.live.keeper(), onClose: close))
+            } else {
+                show(GlossPanel(passage: passage, engine: .live(), keep: LexiconStore.live.keeper(), onClose: close))
+            }
+        }
     }
 
-    private func show(_ passage: String) {
-        let panel = GlossPanel(passage: passage, engine: .live()) { [weak self] in
-            self?.extensionContext?.completeRequest(returningItems: nil)
-        }
-        let host = UIHostingController(rootView: panel.tint(.glose))
+    private func close() {
+        extensionContext?.completeRequest(returningItems: nil)
+    }
+
+    private func show(_ view: some View) {
+        let host = UIHostingController(rootView: view.tint(.glose))
         addChild(host)
-        host.view.frame = view.bounds
+        host.view.frame = self.view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(host.view)
+        self.view.addSubview(host.view)
         host.didMove(toParent: self)
+    }
+
+    /// The first image shared: a capture, a photo.
+    private func sharedImage() async -> Data? {
+        let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
+        guard let provider = items.flatMap({ $0.attachments ?? [] }).first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else { return nil }
+        return await withCheckedContinuation { continuation in
+            _ = provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { @Sendable data, _ in
+                continuation.resume(returning: data)
+            }
+        }
     }
 
     /// The passage shared: the texts attached, or what the app said of the share. Empty when it shared no text: the

@@ -1,0 +1,35 @@
+import AppIntents
+import Observation
+import UniformTypeIdentifiers
+
+/// "Expliquer l'écran": the action a shortcut gives a capture to (the Action button, a tap on the back, the
+/// Control Center). Glose opens on the capture, its text read on the iPhone.
+struct ExplainScreenIntent: AppIntent {
+    static let title: LocalizedStringResource = "Expliquer l'écran"
+    static let description = IntentDescription("Lit le texte d'une capture d'écran, sur l'iPhone, et ouvre Glose pour toucher la phrase à expliquer.")
+    // The passages are touched in the app: iOS brings it to the front.
+    static let supportedModes: IntentModes = .foreground
+
+    @Parameter(title: "Capture", supportedContentTypes: [.image])
+    var capture: IntentFile
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        CaptureInbox.shared.captured = CapturedScreen(image: capture.data)
+        return .result()
+    }
+}
+
+/// A capture the action received, on its way to the screen.
+struct CapturedScreen: Identifiable {
+    let id = UUID()
+    let image: Data
+}
+
+/// Where the action leaves a capture for the home to show.
+@MainActor
+@Observable
+final class CaptureInbox {
+    static let shared = CaptureInbox()
+    var captured: CapturedScreen?
+}
