@@ -46,11 +46,12 @@ struct SettingsView: View {
             trial
         }
         .contentMargins(.top, 8, for: .scrollContent)
-        .task { needsLanguages = await !translatorInstalled() }
-        // iOS shows its own sheet for the download; asked from here, never from the panel.
-        .translationTask(download) { session in
+        .task { await checkLanguages() }
+        // iOS shows its own sheet for the download; asked from here, never from the panel. The session isn't
+        // Sendable: the closure stays off the main actor, so that it is never sent from it.
+        .translationTask(download) { @Sendable session in
             try? await session.prepareTranslation()
-            needsLanguages = await !translatorInstalled()
+            await checkLanguages()
         }
         .onChange(of: settings) { store.settings = settings }
         .onChange(of: key) { secrets.apiKey = key }
@@ -93,6 +94,10 @@ struct SettingsView: View {
         } footer: {
             Text(needsLanguages && settings.mode != .llm ? "\(modeHelp) La traduction d'Apple attend ses langues : l'anglais et le français." : modeHelp)
         }
+    }
+
+    private func checkLanguages() async {
+        needsLanguages = await !translatorInstalled()
     }
 
     private func askForLanguages() {
