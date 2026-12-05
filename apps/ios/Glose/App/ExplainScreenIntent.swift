@@ -6,7 +6,8 @@ import UniformTypeIdentifiers
 /// Control Center). Glose opens on the capture, its text read on the iPhone.
 struct ExplainScreenIntent: AppIntent {
     static let title: LocalizedStringResource = "Expliquer l'écran"
-    static let description = IntentDescription("Lit le texte d'une capture d'écran, sur l'iPhone, et ouvre Glose pour toucher la phrase à expliquer.")
+    // App Store Connect refuses a description that names the device ("iPhone"): ITMS-90626.
+    static let description = IntentDescription("Lit le texte d'une capture d'écran, sans qu'elle quitte l'appareil, et ouvre Glose pour toucher la phrase à expliquer.")
     // The passages are touched in the app: iOS brings it to the front.
     static let supportedModes: IntentModes = .foreground
 
