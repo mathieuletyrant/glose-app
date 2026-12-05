@@ -53,7 +53,6 @@ struct HomeView: View {
         .sheet(isPresented: $isShowingActionGuide) {
             ActionGuideView { isShowingActionGuide = false }
         }
-        // The capture the Action button's shortcut just took.
         .fullScreenCover(item: $inbox.captured) { captured in
             CaptureView(image: captured.image, engine: { .live(store: store, secrets: secrets) }, keep: lexicon.keeper(settings: store), onClose: { inbox.captured = nil })
         }

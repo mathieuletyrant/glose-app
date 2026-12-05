@@ -44,10 +44,12 @@ public struct LexiconStore: Sendable {
         guard !expressions.isEmpty else { return true }
         let folders = folders()
         let folder = localOnly ? folders.device : folders.cloud ?? folders.device
-        // A file that is there but can't be read is never written over: it would lose what it holds.
+        // Read and written in one go, nothing awaited in between: the reader's assistant and iCloud Drive write the
+        // file too. One that is there but can't be read is never written over: it would lose what it holds.
         guard var lexicon = Self.read(in: folder) else { return false }
         // Known anywhere is known: an expression kept on iCloud Drive isn't kept again on the iPhone.
-        let known = await Set(read().entries.map(\.id))
+        let elsewhere = [folders.device, folders.cloud].compactMap(\.self).filter { $0 != folder }.compactMap(Self.read(in:))
+        let known = Set(elsewhere.flatMap(\.entries).map(\.id))
         guard lexicon.keep(expressions.filter { !known.contains(Lexicon.key($0.term)) }, from: passage, on: Self.day(today())) else { return true }
         return Self.write(lexicon, in: folder)
     }
