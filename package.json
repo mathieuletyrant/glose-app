@@ -1,0 +1,12 @@
+{
+  "name": "glose",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "check": "apps/ios/scripts/format.sh --lint && apps/ios/scripts/lint.sh --strict",
+    "format": "apps/ios/scripts/format.sh",
+    "test": "apps/ios/scripts/test.sh"
+  }
+}

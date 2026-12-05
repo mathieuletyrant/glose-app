@@ -1,0 +1,7 @@
+{
+  "object": "list",
+  "data": [
+    { "id": "translategemma:4b", "object": "model", "created": 1764000000, "owned_by": "library" },
+    { "id": "gemma3:12b", "object": "model", "created": 1763000000, "owned_by": "library" }
+  ]
+}

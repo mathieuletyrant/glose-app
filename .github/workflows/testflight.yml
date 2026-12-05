@@ -1,0 +1,69 @@
+# Archives the iOS app and uploads it to App Store Connect, where it lands in TestFlight.
+# Each merge to main that touches the app sends its build. Also by hand (Actions → testflight → Run workflow), or
+# from a pull request with the `testflight` label, to try a build before it is merged.
+name: testflight
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/ios/**, package.json, .github/workflows/testflight.yml]
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+# Build numbers come from the clock: two uploads at once would race for the same one.
+concurrency: testflight
+
+jobs:
+  upload:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'testflight'
+    runs-on: macos-26
+    env:
+      # The key's ids aren't secret; only the .p8 is. The account's key by default, another through the
+      # repository's variables.
+      ASC_KEY_ID: ${{ vars.ASC_KEY_ID || '4D6F68M2VA' }}
+      ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID || '29a0b9aa-1e02-48d7-9695-190bf0d3a923' }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - name: Check the App Store Connect key
+        run: |
+          [ -n "$ASC_KEY_P8" ] || { echo "The ASC_KEY_P8 secret is not set: nothing to upload with." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Write the API key
+        run: printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+      # Each run can make Xcode create a development certificate, and the account allows only a few:
+      # clear the ones earlier runs left, and this run's once it's done.
+      - name: Revoke CI development certificates
+        run: ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8" node .github/scripts/revoke-ci-certificates.mjs
+      - run: brew install xcodegen
+      - name: Build and upload
+        working-directory: apps/ios
+        run: |
+          version="$(jq -r .version ../../package.json)"
+          # Build numbers must only go up.
+          BUILD="$(date -u +%Y%m%d%H%M)"
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          sed -i '' "s/MARKETING_VERSION: \"[^\"]*\"/MARKETING_VERSION: \"$version\"/; s/CURRENT_PROJECT_VERSION: \"[^\"]*\"/CURRENT_PROJECT_VERSION: \"$BUILD\"/" project.yml
+          xcodegen generate
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # Archived unsigned, signed once by the export with the cloud-managed distribution certificate:
+          # signing the archive makes every fresh runner ask Apple for a new development certificate,
+          # until the account's limit.
+          xcodebuild archive -project Glose.xcodeproj -scheme Glose -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Glose.xcarchive" \
+            -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO
+          # An unsigned archive carries no entitlements, and the export signs with those it finds: signed
+          # ad hoc (no certificate) with each target's own, the export keeps the App Group and the Keychain.
+          scripts/sign-archive.sh "$RUNNER_TEMP/Glose.xcarchive" Glose/Glose.entitlements GloseShare/GloseShare.entitlements
+          # Exported once to look inside before anything reaches App Store Connect.
+          cp ExportOptions.plist "$RUNNER_TEMP/ExportLocal.plist"
+          /usr/libexec/PlistBuddy -c "Set :destination export" "$RUNNER_TEMP/ExportLocal.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Glose.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportLocal.plist" -exportPath "$RUNNER_TEMP/ipa" "${auth[@]}"
+          scripts/check-entitlements.sh "$RUNNER_TEMP/ipa/Glose.ipa"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Glose.xcarchive" \
+            -exportOptionsPlist ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
+          echo "Uploaded Glose $version ($BUILD) to App Store Connect." >> "$GITHUB_STEP_SUMMARY"
+      - if: always() && env.ASC_KEY_P8 != ''
+        name: Revoke this run's development certificate
+        run: ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8" node .github/scripts/revoke-ci-certificates.mjs
