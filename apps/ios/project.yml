@@ -47,6 +47,12 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: Glose appelle le modèle de ton serveur sur ton réseau local.
+        # The container's documents show in iCloud Drive and in Files as the "Glose" folder.
+        NSUbiquitousContainers:
+          iCloud.com.mathieuletyrant.glose:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Glose
+            NSUbiquitousContainerSupportedFolderLevels: Any
         # No encryption beyond HTTPS: skips the export compliance question on each TestFlight build.
         ITSAppUsesNonExemptEncryption: false
     entitlements:
@@ -57,6 +63,10 @@ targets:
         # The API key, shared with the share extension: the same group first in both (GloseCore's Keychain).
         # The literal team prefix, not $(AppIdentifierPrefix): scripts/sign-archive.sh signs with this file as it is.
         keychain-access-groups: [FFGWB5G2PN.com.mathieuletyrant.glose]
+        # The lexicon's file on iCloud Drive (GloseCore's LexiconStore).
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.mathieuletyrant.glose]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.mathieuletyrant.glose]
+        com.apple.developer.icloud-services: [CloudDocuments]
     dependencies:
       - target: GloseShare
       - package: GloseCore
@@ -84,9 +94,10 @@ targets:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
           NSExtensionAttributes:
-            # Text only: a selection, a message. Images come with the screen reading.
+            # A text (a selection, a message), or one image whose text is read on the iPhone.
             NSExtensionActivationRule:
               NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsImageWithMaxCount: 1
     entitlements:
       path: GloseShare/GloseShare.entitlements
       properties: *shared-entitlements

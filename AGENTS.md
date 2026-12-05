@@ -7,9 +7,9 @@ the tests enforce is not repeated here: their messages say the rule.
 | Path | Role |
 | --- | --- |
 | `apps/ios/GloseCore` | The engine, a Swift package: everything Glose does with a passage. Builds and tests on Linux. |
-| `apps/ios/Shared` | The panel, compiled into the app and each extension. |
-| `apps/ios/Glose` | The app: the home and the Settings screen. |
-| `apps/ios/GloseShare` | The share extension: "Partager > Glose" on a text. |
+| `apps/ios/Shared` | The panel and the capture to touch, compiled into the app and each extension. |
+| `apps/ios/Glose` | The app: the home, the lexicon, the Settings screen and the action "Expliquer l'écran". |
+| `apps/ios/GloseShare` | The share extension: "Partager > Glose" on a text or an image. |
 | `apps/ios/GloseTests` | The app's tests and the screenshots the CI posts on the PR. |
 
 ## Rules no check catches
@@ -18,11 +18,12 @@ the tests enforce is not repeated here: their messages say the rule.
   two of its terms: ask the user which word, then add it to `GLOSSARY.md`. The interface is in French, the code and
   the docs in English.
 - The API key lives in the Keychain (`SecretStore`), never in the defaults, a log or a fixture. A passage goes to the
-  provider and nowhere else, and not even there with "Textes pro en local".
+  provider, and as an expression's context to the lexicon on the user's iCloud Drive, nowhere else; with "Textes pro
+  en local" it goes to neither: it stays on the iPhone. A capture is read on the iPhone.
 - **Reuse before writing**: a rule about a passage, a gloss or the settings lives in `GloseCore`, once, its test next
   to it; a view both the app and an extension show lives in `Shared`. A function the lint finds too complex is cut
   along the decisions it makes, each named in the glossary's words.
-- An Apple framework the Linux toolchain lacks (Translation, FoundationModels, Security) stays behind a protocol of
+- An Apple framework the Linux toolchain lacks (Translation, FoundationModels, Security, Vision) stays behind a protocol of
   `GloseCore` and `#if canImport`: the engine's decisions are tested with fakes, on Linux; the real engines are
   checked on an iPhone (the simulator has neither Apple's translation nor its model).
 - Comments carry what the code can't (why, a framework's quirk, a gotcha); a public declaration keeps a one-line doc.

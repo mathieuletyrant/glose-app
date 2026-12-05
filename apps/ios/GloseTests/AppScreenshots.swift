@@ -21,7 +21,7 @@ struct AppScreenshots {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         for style in Self.styles {
-            let window = try Self.show(HomeView(store: SettingsStore(defaults: defaults), secrets: MemorySecrets(), transport: Sample.KeyTransport()), style)
+            let window = try Self.show(HomeView(store: SettingsStore(defaults: defaults), secrets: MemorySecrets(), transport: Sample.KeyTransport(), lexicon: Sample.lexicon()), style)
             try await Self.settle(1)
             Self.screenshot(window, "00-home", style)
         }
@@ -78,6 +78,34 @@ struct AppScreenshots {
         let window = try Self.show(GlossPanel(passage: Sample.passage, engine: Sample.engine(explainer: .failure(.offline), answers: answers)) {}, .light)
         try await Self.until("the failure") { answers.explained }
         Self.screenshot(window, "04-panel-offline", .light)
+    }
+
+    /// A capture read: its passages wait for a touch.
+    @Test func capture() async throws {
+        for style in Self.styles {
+            let view = CaptureView(image: Sample.capture(), recognizer: Sample.CaptureRecognizer(), engine: { Sample.engine() }, onClose: {})
+            let window = try Self.show(view, style)
+            try await Self.settle(2)
+            Self.screenshot(window, "06-capture", style)
+        }
+    }
+
+    @Test func lexicon() async throws {
+        let store = Sample.lexicon()
+        await store.keep(Sample.gloss.expressions, from: Sample.passage, localOnly: false)
+        for style in Self.styles {
+            let window = try Self.show(NavigationStack { LexiconView(store: store) }, style)
+            try await Self.settle(2)
+            Self.screenshot(window, "07-lexicon", style)
+        }
+    }
+
+    @Test func actionGuide() async throws {
+        for style in Self.styles {
+            let window = try Self.show(ActionGuideView {}, style)
+            try await Self.settle(1)
+            Self.screenshot(window, "08-action-guide", style)
+        }
     }
 
     // One style after the other, never side by side: showing a window hides the one before it.

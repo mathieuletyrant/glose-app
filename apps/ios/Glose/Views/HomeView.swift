@@ -1,16 +1,21 @@
 import GloseCore
 import SwiftUI
 
-/// The home: what Glose does and how to call it, a passage to try, and the way to the settings.
+/// The home: what Glose does and how to call it, a passage to try, the lexicon, and the way to the settings.
 struct HomeView: View {
     private let store: SettingsStore
     private let secrets: any SecretStore
     private let transport: any HTTPTransport
+    private let lexicon: LexiconStore
+    @Bindable private var inbox = CaptureInbox.shared
     @State private var isShowingSettings = false
+    @State private var isShowingActionGuide = false
+    @State private var isShowingLexicon = false
     @State private var isTrying = false
     @State private var needsKey: Bool
 
-    init(store: SettingsStore = .shared, secrets: any SecretStore = Keychain(), transport: any HTTPTransport = URLSessionTransport()) {
+    init(store: SettingsStore = .shared, secrets: any SecretStore = Keychain(), transport: any HTTPTransport = URLSessionTransport(), lexicon: LexiconStore = .live) {
+        self.lexicon = lexicon
         self.store = store
         self.secrets = secrets
         self.transport = transport
@@ -35,6 +40,7 @@ struct HomeView: View {
             .safeAreaInset(edge: .bottom) { tryButton }
             // The system's own title and bar button: nothing drawn by hand.
             .navigationTitle("Glose")
+            .navigationDestination(isPresented: $isShowingLexicon) { LexiconView(store: lexicon) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Réglages", systemImage: "gearshape") { isShowingSettings = true }
@@ -44,6 +50,12 @@ struct HomeView: View {
         .sheet(isPresented: $isShowingSettings, onDismiss: { needsKey = store.settings.needsKey(secrets.apiKey) }, content: {
             SettingsView(store: store, secrets: secrets, transport: transport, onClose: { isShowingSettings = false })
         })
+        .sheet(isPresented: $isShowingActionGuide) {
+            ActionGuideView { isShowingActionGuide = false }
+        }
+        .fullScreenCover(item: $inbox.captured) { captured in
+            CaptureView(image: captured.image, engine: { .live(store: store, secrets: secrets) }, keep: lexicon.keeper(settings: store), onClose: { inbox.captured = nil })
+        }
         .sheet(isPresented: $isTrying) {
             GlossPanel(passage: SettingsView.trialPassage, engine: .live(store: store, secrets: secrets)) { isTrying = false }
                 .presentationDetents([.medium, .large])
@@ -118,7 +130,16 @@ struct HomeView: View {
         }
     }
 
-    private func row(_ way: Way) -> some View {
+    /// A way that leads somewhere is a button to it.
+    @ViewBuilder private func row(_ way: Way) -> some View {
+        switch way.opens {
+        case .actionGuide: Button { isShowingActionGuide = true } label: { label(way) }.buttonStyle(.plain)
+        case .lexicon: Button { isShowingLexicon = true } label: { label(way) }.buttonStyle(.plain)
+        case nil: label(way)
+        }
+    }
+
+    private func label(_ way: Way) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: way.symbol)
                 .font(.title3)
@@ -144,8 +165,16 @@ struct HomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
+            if way.opens != nil {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .padding(.top, 4)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(16)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 
@@ -169,14 +198,20 @@ private struct Way: Identifiable {
     let symbol: String
     let title: String
     let text: String
+    var opens: Destination?
     var isComing = false
 
     var id: String { title }
 
+    enum Destination {
+        case actionGuide, lexicon
+    }
+
     static let all = [
         Way(symbol: "square.and.arrow.up", title: "Partager → Glose", text: "Dans n'importe quelle app, sélectionne un texte, touche Partager, puis Glose. La traduction arrive tout de suite, puis le ton et les expressions."),
-        Way(symbol: "button.programmable", title: "Le bouton Action", text: "Une pression pour expliquer ce qui est à l'écran, sans rien sélectionner.", isComing: true),
-        Way(symbol: "bookmark", title: "Tout est gardé", text: "Chaque expression expliquée rejoint ton lexique, avec la phrase où tu l'as croisée.", isComing: true),
+        Way(symbol: "photo", title: "Une capture, une photo", text: "Partage une image à Glose : il lit son texte sur l'iPhone, tu touches la phrase à expliquer."),
+        Way(symbol: "button.programmable", title: "Le bouton Action", text: "Une pression pour expliquer ce qui est à l'écran, sans rien sélectionner. À régler une fois.", opens: .actionGuide),
+        Way(symbol: "bookmark", title: "Tout est gardé", text: "Chaque expression expliquée rejoint ton lexique, avec la phrase où tu l'as croisée.", opens: .lexicon),
         Way(symbol: "graduationcap", title: "Tu t'entraînes dessus", text: "Quelques minutes par jour pour retenir ce que tu as vraiment rencontré.", isComing: true),
     ]
 }

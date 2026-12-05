@@ -72,16 +72,28 @@ is a secret (`SecretStore`, the Keychain).
 **Spending** (`Spending`, "Ce mois-ci"). What the API key spent this month, in dollars, asked from the provider when
 it says (OpenRouter does): the key's own count, whatever used the key.
 
-**Share extension** (`GloseShare`). "Partager > Glose" on a text, in any app: the first way in. Apps share a text in
-more than one shape (a string, bytes, a file, a styled text): `SharedPassage` reads the passage out of each.
+**Share extension** (`GloseShare`). "Partager > Glose" on a text or an image, in any app: the first way in. Apps
+share a text in more than one shape (a string, bytes, a file, a styled text): `SharedPassage` reads the passage out of each.
+
+**Capture** (`Capture`, `CaptureView`). An image of a screen, or a photo, whose text is read on the iPhone: the
+Action button's way in, and an image's in the share extension. Its
+**lines** (`ScreenLine`) are what the **text recognizer** (`TextRecognizer`, Apple's Vision) reads; a sentence that
+wraps over several lines is one passage, boxed on the capture, to touch. "Tout l'écran" is all of them.
+_Avoid_: screenshot (a capture may be a photo), OCR
+
+**Action** (`ExplainScreenIntent`, "Expliquer l'écran"). What a shortcut gives a capture to, from the Action button,
+a tap on the back or the Control Center: Glose opens on the capture.
+
+**Lexicon** (`Lexicon`, `LexiconStore`, "Lexique"). The expressions Glose explained, each an **entry**
+(`LexiconEntry`) with its meaning, the passage it was met in (its **context**) and the day it was kept. A Markdown
+file, `lexique.md`, in the Glose folder of iCloud Drive; what was glossed with local only is kept in a second file,
+on the iPhone alone.
+_Avoid_: history, vocabulary, saved words
 
 ## Named, not built yet
 
 These words are taken by the spec; nothing in the code carries them so far.
 
-**Lexicon** ("Lexique", `Glose/lexique.md`). The expressions kept to be learned, each with the passage it came from.
 **Review** ("Révision"). The daily questions on the lexicon's expressions, spaced by how well each is known.
 **Context glossary** ("Glossaire", `Glose/glossaire.md`). The proper nouns and the job's vocabulary the explainer is
 told about, when one appears in the passage.
-**Screen reading**. The Action button's way in: the screen is captured, its text read on the iPhone, and the line
-touched becomes the passage.

@@ -10,8 +10,9 @@ struct GlossPanel: View {
     @State private var speaker = AVSpeechSynthesizer()
     private let onClose: () -> Void
 
-    init(passage: String, engine: GlossEngine, onClose: @escaping () -> Void) {
-        _model = State(initialValue: PanelModel(passage: passage, engine: engine))
+    /// `keep`: where the gloss's expressions are kept. Nil for a passage that is only a trial.
+    init(passage: String, engine: GlossEngine, keep: Keep? = nil, onClose: @escaping () -> Void) {
+        _model = State(initialValue: PanelModel(passage: passage, engine: engine, keep: keep))
         self.onClose = onClose
     }
 
@@ -122,6 +123,12 @@ struct GlossPanel: View {
                 .padding(.vertical, 8)
                 .accessibilityElement(children: .combine)
                 Divider()
+            }
+            if model.keepsExpressions {
+                Label("Gardées dans ton lexique", systemImage: "bookmark.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 10)
             }
         }
     }

@@ -1,5 +1,6 @@
 import Foundation
 import GloseCore
+import UIKit
 
 /// The mock-ups' passage and its gloss, answered by fakes: the tests and the screenshots call no engine.
 enum Sample {
@@ -32,6 +33,48 @@ enum Sample {
 
         fileprivate func mark(_ fake: String) {
             lock.withLock { _ = done.insert(fake) }
+        }
+    }
+
+    /// A lexicon in a folder of its own, on the simulator alone.
+    static func lexicon() -> LexiconStore {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "glose-lexicon-\(UUID().uuidString)")
+        return LexiconStore(folders: { .init(device: folder, cloud: nil) })
+    }
+
+    /// The lines of the mock-up's capture, each with the row it is drawn on.
+    private static let captureLines = [
+        "Headcount is flat, so we have to be ruthless.",
+        "Payments revamp is still a moonshot.",
+        "Low-hanging fruit first: ship the quick wins.",
+        "Let's not boil the ocean on analytics.",
+        "Alex owns the API, Sam is the backstop.",
+    ]
+
+    private static func box(ofLine index: Int) -> ScreenLine.Box {
+        .init(left: 0.06, top: 0.14 + Double(index) * 0.09, width: 0.86, height: 0.045)
+    }
+
+    /// A capture drawn for the screenshots: a note of five lines.
+    @MainActor
+    static func capture() -> Data {
+        let size = CGSize(width: 390, height: 640)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            ("Q1 planning" as NSString).draw(at: CGPoint(x: 24, y: 36), withAttributes: [.font: UIFont.boldSystemFont(ofSize: 22), .foregroundColor: UIColor.black])
+            for (index, line) in captureLines.enumerated() {
+                let box = box(ofLine: index)
+                (line as NSString).draw(at: CGPoint(x: box.left * size.width, y: box.top * size.height + 4), withAttributes: [.font: UIFont.systemFont(ofSize: 15), .foregroundColor: UIColor.black])
+            }
+        }
+        return image.pngData() ?? Data()
+    }
+
+    /// Reads the drawn capture: the simulator's Vision isn't asked.
+    struct CaptureRecognizer: TextRecognizer {
+        func lines(in _: Data) async throws(GlossFailure) -> [ScreenLine] {
+            captureLines.enumerated().map { ScreenLine(text: $1, box: Sample.box(ofLine: $0)) }
         }
     }
 
